@@ -1,10 +1,13 @@
 This document provides certain guidelines to improve code consistency across files worked on by different members
 
+
 # File layout
 All new files should be based on the templates in the Templates folder. This keeps the layout of files consistent, which improves organization. Also, the templates contain some basic fields at the top which must be filled out in order for Doxygen to parse the file
 
+
 # Indentation
 Indentations must consist of 4 spaces (no tabs!). You can configure Eclipse (and indeed, most text editors) to automatically insert 4 spaces when you press the tab key; this is what is suggested
+
 
 # Comments
 1. Each file must contain a Doxygen-style comment at the top with the @file, @brief, and @author statements filled
@@ -58,6 +61,7 @@ typedef enum days_e{
 }days_t;
 ```
 
+
 # Naming
 1. Function names should be preceded by the name of the module they are associated with followed by an underscore. Example: `Dynamixel_GetVoltage` is a function from the _Dynamixel_ module that gets the voltage of an actuator
 2. Never begin the name of anything with two underscores
@@ -70,9 +74,12 @@ uint8_t foo = -1; // TODO: Foo should not be assigned a negative value if it is 
 
 ```
 
+
 # Code generation
 1. The configuration of all peripherals must be done from within Cube
-2. Pin names should be labelled in Cube once their functionality has been decided
+2. FreeRTOS should be _enabled_ in Cube, but beyond this, Cube should not (for the Robot program: **must not**) be used for anything FreeRTOS-related
+3. Pin names should be labelled in Cube once their functionality has been decided
+
 
 # Interrupts and concurrency
 1. All things that may be written to inside an ISR must be declared volatile
@@ -139,13 +146,15 @@ A few things to note here:
 
 NOTE: The callback function for, say, the USART modules, will not be included in usart.c by default. You have to write this function yourself. However, if you go to (for example) Drivers/stm32h7xx_HAL_Driver/src/stm32h7xx_hal_uart.c, you can find _weak_ definitions for the callback functions by searching for the text "callbacK'. These weak functions specify the exact form that the callback function must have in order for it to be called. The __weak attribute just means that in order to use this function, you need to provide an implementation for it.
 
+
 # Constants, macros, and inline functions
 1. Constants shall be preferred over macros as constants are type-safe
 2. Macros shall not be used to define functions (unless there is sufficient justification). Instead, inline functions shall be used as they are type-safe
 3. Macros shall not be used without good justification which is documented
 
+
 # Functions
-1. Where it is possible for anything to go wrong in a function, make that function return status codes. That is, make it return 1 if successful, otherwise a negative error code
+Where it is possible for anything to go wrong in a function, make that function return status codes. That is, make it return 1 if successful, otherwise a negative error code
 
 
 # Scope qualifiers
@@ -165,6 +174,7 @@ extern const SOME_CONST;
 ...
 ```
 2. If a variable or function can be made static, it should be static. When static variables and functions are defined in the scope of a file, it makes them "private" in the sense that they can only be seen from within the file (or any file which includes it). Having private data and functions is often useful. Example: by making sensitive data static, you protect it from being tampered with from outside the library which is using it, thus reducing the probability that the code will be misused
+
 
 # Dead code
 1. Delete unused variables (i.e. if the compiler issues a warning that a variable is unused, you better have a good reason for keeping it around). This does not hold for 3rd party code we are using, it only holds for code we write 
