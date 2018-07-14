@@ -158,7 +158,7 @@ Where it is possible for anything to go wrong in a function, make that function 
 
 
 # Scope qualifiers
-1. Never allocate storage for a variable in a header file; this creates many issues that have to do with variables being redefined, etc. Instead, allocate variables in the .c file of the module the header is related to, and declare the variable as extern in the header. Example:
+1. Never allocate storage for a variable in a header file; this creates many issues that have to do with variables being redefined, etc. Instead, allocate variables in the .c file of the module the header is related to, and declare the variable in the header. Example:
 module.c
 ```
 ...
@@ -169,8 +169,8 @@ const SOME_CONST = 42;
 module.h
 ```
 ...
-extern uint8_t importantNumber;
-extern const SOME_CONST;
+uint8_t importantNumber;
+const SOME_CONST;
 ...
 ```
 2. If a variable or function can be made static, it should be static. When static variables and functions are defined in the scope of a file, it makes them "private" in the sense that they can only be seen from within the file (or any file which includes it). Having private data and functions is often useful. Example: by making sensitive data static, you protect it from being tampered with from outside the library which is using it, thus reducing the probability that the code will be misused
