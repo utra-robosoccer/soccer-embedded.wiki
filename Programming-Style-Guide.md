@@ -169,7 +169,7 @@ const SOME_CONST = 42;
 module.h
 ```
 ...
-uint8_t importantNumber;
+uint8_t importantNumber; // Could also write "extern uint8_t importantNumber"
 const SOME_CONST;
 ...
 ```
