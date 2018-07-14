@@ -12,8 +12,8 @@ Indentations must consist of 4 spaces (no tabs!). You can configure Eclipse (and
 # Comments
 1. Each file must contain a Doxygen-style comment at the top with the @file, @brief, and @author statements filled
 2. Each file should correspond to some module, and thus should define a Doxygen group (@defgroup) encompassing the file contents
-3. Functions must contain a Doxygen-style comment above them with the @brief statement filled in at a minimum. @brief statements should be no more than 2 lines, and further details should be in @details. All parameters must be documented using @param, and the return value must be documented using @retval. For functions with void return type, "@retval None" should be used, unless the function never returns (i.e. is a thread). For functions with a non-void return type either use a descriptive name such as **voltage** in "@retval **voltage** the voltage in volts if..." or by default use **retval** "@retval **retval** the voltage in volts..." for the text following "@retval". Also, functions should contain non-Doxygen-style comments in their body for anything non-obvious
-4. Code examples in Doxygen comments must either use ticks "`', or @code @endcode to denote code. Example:
+3. Functions must contain a Doxygen-style comment above them with the @brief statement filled in at a minimum. @brief statements should be no more than 2 lines, and further details should be in @details. All parameters must be documented using @param, and the return value must be documented using @retval or @return. For functions with void return type, "@return None" should be used, unless the function never returns (i.e. is a thread). Also, functions should contain non-Doxygen-style comments in their body for anything non-obvious
+4. Code examples in Doxygen comments must either use ticks "`", or @code @endcode to denote code. Example:
 ```
 /**
  * @brief   Reads the motor supply voltage
@@ -24,7 +24,7 @@ Indentations must consist of 4 spaces (no tabs!). You can configure Eclipse (and
  *          checksum is verified, and is cleared otherwise
  * @param   hdynamixel pointer to a Dynamixel_HandleTypeDef structure that
  *          contains the configuration information for the motor
- * @retval  voltage the voltage in volts if the last read is valid, otherwise
+ * @return  The voltage in volts if the last read is valid, otherwise
  *          INFINITY
  */
 float Dynamixel_GetVoltage(Dynamixel_HandleTypeDef* hdynamixel){
@@ -41,7 +41,7 @@ float Dynamixel_GetVoltage(Dynamixel_HandleTypeDef* hdynamixel){
 ```
 /**
  * @brief   Gets the day of the week
- * @retval  retval the day of the week
+ * @return  The day of the week
  */
 days_t Days_GetDay(){
     return theDay;
@@ -128,7 +128,7 @@ void DataReceiptTask(void){
   * @param  huart pointer to a UART_HandleTypeDef structure that contains
   *         the configuration information for UART module corresponding to
   *         the callback
-  * @retval None
+  * @return None
   */
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef* huart){
     BaseType_t xHigherPriorityTaskWoken = pdFALSE;
