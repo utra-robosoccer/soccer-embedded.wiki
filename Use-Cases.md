@@ -5,7 +5,7 @@ Each use case consists of 3 things:
 2. An **actor** who is the _external entity_ (or in our case, the higher-level system) initiating the encounter
 3. The **scenario** which describes how the user's goal is accomplished by using our system
 
-# Move motors
+# Update goal pose of robot
 **Actor**: Controls
 
 **Scenario**:
@@ -22,7 +22,7 @@ Supposing the embedded software takes N units of time to execute a command to mo
 **Actor**: Controls
 
 **Scenario**:
-1. Control systems need to know the position of each motor at the current time step, or the acceleration along each axis, or the velocity along each axis, or the pressure at a point on a foot
+1. Control systems need to know the position of each motor at the current time step (i.e. robot's pose), or the acceleration along each axis, or the velocity along each axis, or the pressure at a point on a foot
 2. Control systems send a request for this information to the high-level software systems which manage the PC-MCU communication link
 3. The high-level software systems transmit the data transfer command to the MCU
 4. The MCU receives the command
