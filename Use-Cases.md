@@ -1,7 +1,7 @@
 Use cases describe the services that the higher-level systems expect the embedded systems to provide.
 
 Each use case consists of 3 things:
-1. A **title** which describes the goal of the encounter.\
+1. A **title** which describes the goal of the encounter.
 2. An **actor** who is the _external entity_ (or in our case, the higher-level system) initiating the encounter
 3. The **scenario** which describes how the user's goal is accomplished by using our system
 
