@@ -1,6 +1,6 @@
 # Peripheral Drivers
 ## Dynamixel
-![Dynamixel library](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/Dynamixel.png)
+![Dynamixel library](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/Dynamixel.jpg)
 
 ## MPU6050
 Coming soon
