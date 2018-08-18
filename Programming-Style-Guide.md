@@ -50,7 +50,7 @@ days_t Days_GetDay(){
 6. All structs and enums must have their own documentation, and same for their members. The documentation of a struct or enum should precede the definition of the struct or enum. For documenting members of a struct or enum, the comment must be added right after the member using the < marker after opening the comment block. Example:
 ```
 /** Enumerates the names of the week */
-typedef enum days_e{
+typedef enum{
     MONDAY,         /**< The first day of the week     */
     TUESDAY,        /**< The second day of the week    */
     WEDNESDAY,      /**< The third day of the week     */
@@ -58,7 +58,7 @@ typedef enum days_e{
     FRIDAY,         /**< The fifth day of the week     */
     SATURDAY,       /**< The first day of the weekend  */
     SUNDAY          /**< The second day of the weekend */
-}days_t;
+}days_e;
 ```
 
 
