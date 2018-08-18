@@ -148,9 +148,9 @@ NOTE: The callback function for, say, the USART modules, will not be included in
 
 
 # Constants, macros, and inline functions
-1. Constants shall be preferred over macros as constants are type-safe
-2. Macros shall not be used to define functions (unless there is sufficient justification). Instead, inline functions shall be used as they are type-safe
-3. Macros shall not be used without good justification which is documented
+1. Constants shall be preferred over macros as constants are type-safe. The rare exception is when you need to initialize something at compile-time that does not allow you to initialize with a constant
+2. Macros must not be used to define functions. Instead, inline functions shall be used as they are type-safe
+3. Macros should only be used to conditionally compile code or conditionally include files
 
 
 # Functions
