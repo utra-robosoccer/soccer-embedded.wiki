@@ -179,3 +179,7 @@ const SOME_CONST;
 # Dead code
 1. Delete unused variables (i.e. if the compiler issues a warning that a variable is unused, you better have a good reason for keeping it around). This does not hold for 3rd party code we are using, it only holds for code we write 
 2. If there is code that is now outdated and will never be used, it should be deleted
+
+
+# Heap usage
+Heap usage is strictly forbidden.
