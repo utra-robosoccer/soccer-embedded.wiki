@@ -19,7 +19,7 @@ Google Test
 
 Now you should be able to use Google Test. Example:
 
-
+`
 #include <iostream>
 #include <gtest/gtest.h>
 using namespace std;
@@ -31,6 +31,7 @@ TEST(abcTestCase, canAssertTrue){
 
     ASSERT_TRUE(true);
 }
+`
 
 
 15. Now go to Run -> Run Configurations...
