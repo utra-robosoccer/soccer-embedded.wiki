@@ -80,6 +80,29 @@ typedef enum{
 3. All functions and data structures besides main must not reside in the global namespace
 
 
+# Object-oriented (C++ only)
+1. Constructors must initialize their objects to a valid internal state
+2. Constructors must not perform any I/O
+3. The layout of class and struct members/methods based on visibility must be like so:
+```
+class Example{
+public:
+...
+protected:
+...
+private:
+...
+
+```
+4. Prefer less inheritance
+
+
+# Unit testing
+1. All hardware and OS-related functions should be in separate classes to facilitate mocking
+2. All hardware and OS-related functions should be contained in virtual wrappers to facilitate mocking
+3. All classes should be testable via unit testing
+
+
 # Const-qualified function arguments and class methods (C++ only)
 1. Any class method which does not modify members of that class should be const-qualified
 2. Any function arguments which are not modified by the function should be const-qualified
