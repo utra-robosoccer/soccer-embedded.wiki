@@ -47,8 +47,8 @@ float Dynamixel_GetVoltage(Dynamixel_HandleTypeDef* hdynamixel){
 5. Doxygen-style comments must be started as a C-style comment block with two *'s. Example:
 ```
 /**
- * @brief   Gets the day of the week
- * @return  The day of the week
+ * @brief  Gets the day of the week
+ * @return The day of the week
  */
 days_t Days_GetDay(){
     return theDay;
