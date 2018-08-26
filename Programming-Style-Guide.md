@@ -176,7 +176,7 @@ NOTE: The callback function for, say, the USART modules, will not be included in
 
 
 # Scope qualifiers
-1. Never allocate storage for a variable in a header file; this creates many issues that have to do with variables being redefined, etc. Instead, allocate variables in the .c file of the module the header is related to, and declare the variable in the header using the keyword extern. **C++ only:** the extern keyword must not be omitted in the header.
+1. Never allocate storage for a variable in a header file; this creates many issues that have to do with variables being redefined, etc. Instead, allocate variables in the .c file of the module the header is related to, and declare the variable in the header using the keyword extern. **C++ only:** the extern keyword must not be omitted in the header. Note: keep in mind that global variables are generally bad practice, so usage of this technique should be rather limited
 
 Example:
 
