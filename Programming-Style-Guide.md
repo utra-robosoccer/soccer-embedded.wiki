@@ -176,8 +176,10 @@ NOTE: The callback function for, say, the USART modules, will not be included in
 
 
 # Scope qualifiers
-1. Never allocate storage for a variable in a header file; this creates many issues that have to do with variables being redefined, etc. Instead, allocate variables in the .c file of the module the header is related to, and declare the variable in the header using the keyword extern. **C++ only** the extern keyword must not be omitted in the header.
+1. Never allocate storage for a variable in a header file; this creates many issues that have to do with variables being redefined, etc. Instead, allocate variables in the .c file of the module the header is related to, and declare the variable in the header using the keyword extern. **C++ only:** the extern keyword must not be omitted in the header.
+
 Example:
+
 module.c
 ```
 ...
@@ -199,7 +201,3 @@ extern const SOME_CONST;
 1. Delete unused variables (i.e. if the compiler issues a warning that a variable is unused, you better have a good reason for keeping it around). This does not hold for 3rd party code we are using, it only holds for code we write 
 2. If there is code that is now outdated and will never be used, it should be deleted
 3. Any conditionally-executed code whose conditions will never be satisfied must be removed
-
-
-# Heap usage
-Heap usage is strictly forbidden.
