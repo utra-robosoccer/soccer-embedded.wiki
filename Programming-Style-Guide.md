@@ -92,6 +92,7 @@ protected:
 ...
 private:
 ...
+};
 
 ```
 4. Prefer less inheritance
@@ -106,6 +107,10 @@ private:
 # Const-qualified function arguments and class methods (C++ only)
 1. Any class method which does not modify members of that class should be const-qualified
 2. Any function arguments which are not modified by the function should be const-qualified
+
+
+# Binary data
+1. Binary data should be represented using the stdint types (e.g. uint8_t, etc.)
 
 
 # TODOs
@@ -126,6 +131,7 @@ uint8_t foo = -1; // TODO: Foo should not be assigned a negative value if it is 
 2. Task notifications should be preferred to semaphores for synchronization
 3. Use mutexes for all cases when the goal is controlling access to a shared resource. Note that mutexes in FreeRTOS have priority inheritance mechanisms, thus avoiding the priority inversion problem
 4. Always use osDelay instead of HAL_Delay for code running on FreeRTOS. The former calls vTaskDelay internally and allows the scheduler to run another task whereas the latter will block on the delay and will not allow the processor to execute other tasks. Calls to vTaskDelayUntil are also acceptable for implementing "delays" for time-triggered threads
+
 
 ## IO
 Non-blocking I/O should be used for any code integrated with FreeRTOS. I/O should use the DMA controller whenever large amounts of data of a known size are to be transmitted or received. For cases where an unknown about of data is to be transmitted or received, interrupt-based I/O is appropriate.
