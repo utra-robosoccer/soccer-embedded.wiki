@@ -58,13 +58,13 @@ days_t Days_GetDay(){
 ```
 /** @brief Enumerates the names of the week */
 typedef enum{
-    MONDAY,         /**< The first day of the week     */
-    TUESDAY,        /**< The second day of the week    */
-    WEDNESDAY,      /**< The third day of the week     */
-    THURSDAY,       /**< The fouth day of the week     */
-    FRIDAY,         /**< The fifth day of the week     */
-    SATURDAY,       /**< The first day of the weekend  */
-    SUNDAY          /**< The second day of the weekend */
+    MONDAY,    /**< The first day of the week     */
+    TUESDAY,   /**< The second day of the week    */
+    WEDNESDAY, /**< The third day of the week     */
+    THURSDAY,  /**< The fouth day of the week     */
+    FRIDAY,    /**< The fifth day of the week     */
+    SATURDAY,  /**< The first day of the weekend  */
+    SUNDAY     /**< The second day of the weekend */
 }days_e;
 ```
 
