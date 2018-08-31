@@ -131,7 +131,7 @@ uint8_t foo = -1; // TODO: Foo should not be assigned a negative value if it is 
 # Code generation
 1. The configuration of all peripherals must be done from within Cube
 2. Pin names should be labelled in Cube once their functionality has been decided
-3. All FreeRTOS things that _can_ be configured in Cube _should_ be configured in Cube. Examples of things that cannot be configured in Cube are event groups and queue sets
+3. All FreeRTOS things that _can_ be configured in Cube _should_ be configured in Cube. Examples of things that cannot be configured in Cube are event groups and queue sets. This rule _can_ be bypassed for other things (e.g. mutexes), as long as there is a sufficiently good reason that the team supports, and the scenario is documented
 
 
 # Interrupts and concurrency
