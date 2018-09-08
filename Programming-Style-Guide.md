@@ -82,7 +82,7 @@ typedef enum{
 
 
 # Namespaces (C++ only)
-1. The using statement must not be used
+1. The using directive must not be used, but using declarations may be used
 2. Header files must not have anonymous namespaces
 3. All functions and data structures besides main should not reside in the global namespace. Instead, they should be in named or anonymous namespaces
 
