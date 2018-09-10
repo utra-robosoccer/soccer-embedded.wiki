@@ -5,7 +5,7 @@ This wiki contains a collection of content which is intended to help us organize
 We have a [[programming style guide|Programming Style Guide]] to improve code & documentation consistency. On that note, please see our external documentation site here:
 https://utra-robosoccer.github.io/soccer-embedded/Robot/Doc/html/index.html
 
-We are using Google Test/Mock for unit testing our code and mocking our peripherals. Our RobotTest program already has this set up under version control, but to document our learnings we have provided instructions for how to get this set up for the first time with the STM32 tools here: [[Setting Up Google Test (gtest) & Google Mock (gmock)]].
+We are using Google Test/Mock for unit testing our code and mocking our peripherals. Our RobotTest program already has this set up under version control, but to document our learnings we have provided instructions for how to get this set up for the first time with the STM32 tools here: [[Setting Up Google Test (gtest) \& Google Mock (gmock)]].
 
 Our high-level design activities are documented across the threads associated with various issues. Some _very_ high-level [[requirements|Requirements]] and [[use cases|Use Cases]] have also been documented.
 
