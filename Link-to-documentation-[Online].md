@@ -1,1 +1,0 @@
-https://utra-robosoccer.github.io/soccer-embedded/Robot/Doc/html/index.html
