@@ -72,9 +72,8 @@ typedef enum{
 # Naming
 0. Function and variable names must be descriptive
 1. (**C only**) Function names should be preceded by the name of the module they are associated with followed by an underscore. Example: `Dynamixel_GetVoltage` is a function from the _Dynamixel_ module that gets the voltage of an actuator
-2. Never begin the name of anything with two underscores
+2. Never begin the name of anything with an underscore, such identifiers are generally reserved so we don't want to take any risks
 3. A name should only be all caps when it is for a constant or macro. The exception is for when the name is very short and rule 0 is satisfied better by having all caps
-4. A private data member of a class may begin with a single underscore. There is no other case where a name may begin with an underscore
 
 
 # Memory
