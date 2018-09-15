@@ -9,7 +9,7 @@ These are notes taken during Hannah's presentation of gtest & gmock:
 6. Run this command: cmake ../ -G “Eclipse CDT4 – MinGW Makefiles"
 7. In the make folder, run this: mingw32-make
 
-8. Open Eclispe, and under Help, select Install New Software. Choose to "Work with" Neon
+8. Open Eclipse, and under Help, select Install New Software. Choose to "Work with" Neon
 9. Filter for C/C++ Unit Testing Support and install the package there
 10. Create a new project (for example, Hello World). Under executables, choose MinGW as the toolchain
 11. Right-click your project, and go to Properties -> C/C++ General -> Paths and Symbols
