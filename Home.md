@@ -6,9 +6,8 @@ This wiki contains a collection of content which is intended to help us organize
 At a glance, the flow to add a feature to the Robot program is as follows:
 1. Create the tests for the feature & create the corresponding implementation files
 2. Submit a pull request to pull the tests & implementation into master
-3. Integrate the feature into the Robot program
-4. Revise
-5. Test at runtime
+3. Integrate the feature into the Robot program & revise the implementation
+5. Test at runtime (verify on the hardware)
 6. Submit a pull request to pull the application code and revised implementation into master
 
 # Documentation
