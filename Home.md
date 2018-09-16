@@ -2,6 +2,15 @@ Welcome to the soccer-embedded wiki!
 
 This wiki contains a collection of content which is intended to help us organize our development activities.
 
+# Development Flow
+At a glance, the flow to add a feature to the Robot program is as follows:
+-# Create the tests for the feature & create the corresponding implementation files
+-# Submit a pull request to pull the tests & implementation into master
+-# Integrate the feature into the Robot program
+-# Revise
+-# Test at runtime
+-# Submit a pull request to pull the application code and revised implementation into master
+
 # Documentation
 We have a [[programming style guide|Programming Style Guide]] to improve code & documentation consistency. On that note, please see our external documentation site here:
 https://utra-robosoccer.github.io/soccer-embedded/Robot/Doc/html/index.html
