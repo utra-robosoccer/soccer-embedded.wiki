@@ -4,12 +4,12 @@ This wiki contains a collection of content which is intended to help us organize
 
 # Development Flow
 At a glance, the flow to add a feature to the Robot program is as follows:
--# Create the tests for the feature & create the corresponding implementation files
--# Submit a pull request to pull the tests & implementation into master
--# Integrate the feature into the Robot program
--# Revise
--# Test at runtime
--# Submit a pull request to pull the application code and revised implementation into master
+1. Create the tests for the feature & create the corresponding implementation files
+2. Submit a pull request to pull the tests & implementation into master
+3. Integrate the feature into the Robot program
+4. Revise
+5. Test at runtime
+6. Submit a pull request to pull the application code and revised implementation into master
 
 # Documentation
 We have a [[programming style guide|Programming Style Guide]] to improve code & documentation consistency. On that note, please see our external documentation site here:
