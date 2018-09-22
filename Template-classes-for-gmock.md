@@ -75,7 +75,7 @@ Our current code (see https://github.com/utra-robosoccer/soccer-embedded/commit/
 
 ### Initialization - templated class
 
-To initialize the class and call `PcInterface::setup()` (as an example) one would do the following: (also see https://github.com/utra-robosoccer/soccer-embedded/commit/1c8a83957d733f53de373e84b5b470e41a542d40)
+To initialize the class and call `PcInterface::setup()` (as an example) one would do the following: (also see https://github.com/utra-robosoccer/soccer-embedded/commit/9daf73eb160925de32964e42224368cc2e8201ca)
 
 **Testing**
 
