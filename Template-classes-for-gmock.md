@@ -79,20 +79,20 @@ To initialize the class and call `PcInterface::setup()` (as an example) one woul
 
 **Testing**
 
+```cpp
 MockUdpInterface udpInterface;
 PcInterface testPcInterfaceObject<MockUdpInterface>;
 
 EXPECT_CALL(udpInterface, udpNew()).times(1)
 testPcInterfaceObject.setup();
+```
 
 **Production**
 
 ```cpp
 LwipUdpInterface udpInterface;
 PcInterface testPcInterfaceObject<LwipUdpInterface>;
-```
 
-```cpp
 EXPECT_CALL(udpInterface, udpNew()).times(1)
 testPcInterfaceObject.setup();
 ```
