@@ -20,11 +20,11 @@ In our case, `X == PcInterface`.
 
 How to use this method is described here https://github.com/google/googletest/blob/master/googlemock/docs/ForDummies.md#a-case-for-mock-turtles.
 
-In our case, `PcInterface` would call a common abstract interface `UdpInterface` which then directs function calls to `UdpInterface` to a sub class `LwipUdpInterface` or `MockUdpInterface` - depending on what `PcInterface` was initialized with. `PcInterface` contained a pointer `UdpInterface*`, and this pointer would be set to `LwipUdpInterface` in a production situation, and `MockUdpInterface` in a testing situation.
+In our case (at this point in time https://github.com/utra-robosoccer/soccer-embedded/commit/6a249f75f9f8f24ac7de4a5b05bdf793326d5bf2), `PcInterface` would call a common abstract interface `UdpInterface` which then directs function calls to `UdpInterface` to a sub class `LwipUdpInterface` or `MockUdpInterface` - depending on what `PcInterface` was initialized with. `PcInterface` contained a pointer `UdpInterface*`, and this pointer would be set to `LwipUdpInterface` in a production situation, and `MockUdpInterface` in a testing situation.
 
 ### Initialization - abstract class with virtual functions
 
-As an example, to initialize the class and call `PcInterface::setup()` (as an example) one would do the following:
+As an example, to initialize the class and call `PcInterface::setup()` (as an example) one would do the following: (also see code at https://github.com/utra-robosoccer/soccer-embedded/commit/6a249f75f9f8f24ac7de4a5b05bdf793326d5bf2)
 
 **Testing**
 
@@ -71,11 +71,11 @@ The problem with making the decision on what function call was made at runtime i
 
 gmock suggests another way, to mock functions that _do_ have an existing implementation (i.e. not functions of an abstract class): https://github.com/google/googletest/blob/master/googlemock/docs/CookBook.md#mocking-nonvirtual-methods. Instead of defining an abstract interface `UdpInterface` through which all mocked function calls are made, the class that makes the function calls `PcInterface` is parameterized using templates to specify either the mocked class or production class when an object of `PcInterface` is instantiated.
 
-Our current code has a class `LwipUdpInterface` which implements the production functionality of UDP communication, and `MockUdpInterface` which has methods implemented by gmock, for mocking (see `PcInterface_test.cpp`). `PcInterface` is a template, declared as `template <class UdpInterface> PcInterface`. The difference here is that if e.g. `PcInterface<MockUdpInterface>` appears in the code, the compiler will generate an actual class `PcInterface` that contains `MockUdpInterface` wherever `UdpInterface` appears in the template. This is opposed to maintaining a vtable in memory pointing to the child class instance and accessing the vtable each function call.
+Our current code (see https://github.com/utra-robosoccer/soccer-embedded/commit/1c8a83957d733f53de373e84b5b470e41a542d40) has a class `LwipUdpInterface` which implements the production functionality of UDP communication, and `MockUdpInterface` which has methods implemented by gmock, for mocking (see `PcInterface_test.cpp`). `PcInterface` is a template, declared as `template <class UdpInterface> PcInterface`. The difference here is that if e.g. `PcInterface<MockUdpInterface>` appears in the code, the compiler will generate an actual class `PcInterface` that contains `MockUdpInterface` wherever `UdpInterface` appears in the template. This is opposed to maintaining a vtable in memory pointing to the child class instance and accessing the vtable each function call.
 
 ### Initialization - templated class
 
-To initialize the class and call `PcInterface::setup()` (as an example) one would do the following:
+To initialize the class and call `PcInterface::setup()` (as an example) one would do the following: (also see https://github.com/utra-robosoccer/soccer-embedded/commit/1c8a83957d733f53de373e84b5b470e41a542d40)
 
 **Testing**
 
