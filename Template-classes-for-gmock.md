@@ -44,7 +44,6 @@ LwipUdpInterface udpInterface;
 PcInterface testPcInterfaceObject;
 testPcInterfaceObject.setUdpInterface(udpInterface);
 
-EXPECT_CALL(udpInterface, udpNew()).times(1)
 testPcInterfaceObject.setup();
 ```
 
@@ -93,7 +92,6 @@ testPcInterfaceObject.setup();
 LwipUdpInterface udpInterface;
 PcInterface testPcInterfaceObject<LwipUdpInterface>;
 
-EXPECT_CALL(udpInterface, udpNew()).times(1)
 testPcInterfaceObject.setup();
 ```
 
