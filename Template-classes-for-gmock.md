@@ -1,4 +1,4 @@
-# How to write a class for mocking with gmock
+# Template classes for gmock
 
 ## Goal
 
