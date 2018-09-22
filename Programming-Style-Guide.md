@@ -201,7 +201,7 @@ NOTE: The callback function for, say, the USART modules, will not be included in
 
 
 # Constants, macros, and inline functions
-1. Macros must only be used to conditionally compile code or conditionally include files. Exception: see rule 2
+1. Macros must only be used to conditionally compile code or conditionally include files (i.e. include guard). On that note, each header file must begin with a unique include guard. Exception: see rule 2
 2. (**C only**) The rare exception for which a macro is permitted for data is when you need to initialize something at compile-time that does not allow initialization with a constant
 3. (**C++ only**) constexpr must be used in place of macros, and is preferred to const
 4. Inline functions must be used in place of macro functions as they are type-safe
