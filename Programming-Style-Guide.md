@@ -11,7 +11,7 @@ Indentations must consist of 4 spaces (no tabs!). You can configure Eclipse (and
 
 # Comments
 1. Each file must contain a Doxygen-style comment at the top with the @file, @brief, and @author statements filled
-2. Each file should correspond to some module, and thus should define a Doxygen group (@defgroup) encompassing the file contents
+2. Each file should correspond to some module, and thus should define a Doxygen group (@defgroup or @addtogroup) encompassing the file contents
 3. Functions must contain a Doxygen-style comment above them. @brief statements should be no more than 2 lines, and further details should be in @details. All parameters must be documented using @param, and the return value must be documented using @retval or @return.
 
 **C++ only:** anything related to the _interface_, that is, how to use the function (so @brief, @param, @return, etc.) should be documented in the header file. Any further details (@details) should be in the implementation file (i.e. the .cpp file).
@@ -207,8 +207,36 @@ NOTE: The callback function for, say, the USART modules, will not be included in
 4. Inline functions must be used in place of macro functions as they are type-safe
 
 
+# Enums
+1. Prefer to use enums wherever it makes sense in terms of enhancing readability
+2. (**C++ only**) Prefer to use enum classes over regular enums
+```
+/** @brief Colors of the rainbow *./
+enum class Colors{
+    RED,
+    ORANGE,
+    YELLOW,
+    GREEN,
+    BLUE,
+    INDIGO,
+    VIOLET
+}
+
+...
+// Usage
+switch(myColor){
+    case Colors::RED:
+        doSomething();
+        break;
+    ...
+    default:
+        break;
+}
+```
+
+
 # Functions
-1. Where it is possible for anything to go wrong in a function, that function should return status codes. That is, make it return 1 if successful, otherwise a negative error code
+1. Where it is possible for anything to go wrong in a function, that function should return status codes
 
 
 # Scope qualifiers
