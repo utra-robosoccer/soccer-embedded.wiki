@@ -12,27 +12,28 @@ Indentations must consist of 4 spaces (no tabs!). You can configure Eclipse (and
 # Comments
 1. Each file must contain a Doxygen-style comment at the top with the @file, @brief, and @author statements filled
 2. Each file should correspond to some module, and thus should define a Doxygen group (@defgroup or @addtogroup) encompassing the file contents
-3. Functions must contain a Doxygen-style comment above them. @brief statements should be no more than 2 lines, and further details should be in @details. All parameters must be documented using @param, and the return value must be documented using @retval or @return.
-
-**C++ only:** anything related to the _interface_, that is, how to use the function (so @brief, @param, @return, etc.) should be documented in the header file. Any further details (@details) should be in the implementation file (i.e. the .cpp file).
-
-**C only:** it is acceptable to fully-document the function in the implementation file (i.e. in the .c file).
-
+3. Functions must contain a Doxygen-style comment above them. @brief statements should be no more than 2 lines, and further details should be in @details. All parameters must be documented using @param, and the return value must be documented using @retval or @return. **C++ only:** anything related to the _interface_, that is, how to use the function (so @brief, @param, @return, etc.) should be documented in the header file. Any further details (@details) should be in the implementation file (i.e. the .cpp file).
 4. Code examples embedded within Doxygen comments must either use ticks "`", or @code @endcode to denote code.
 
 Example in C:
 ```
+file.h
 /**
  * @brief   Reads the motor supply voltage
+ * @param   hdynamixel pointer to a Dynamixel_HandleTypeDef structure that
+ *          contains the configuration information for the motor
+ * @return  The voltage in volts if the last read is valid, otherwise
+ *          INFINITY
+ */
+float Dynamixel_GetVoltage(Dynamixel_HandleTypeDef* hdynamixel);
+
+file.c
+/**
  * @details Reads address 0x2A in the motor RAM to see what the current voltage
  *          is. The value retrieved from motor is 10 times the actual voltage.
  *          The results are written to `hdynamixel -> _lastLoad`,
  *          and `hdynamixel -> _lastReadIsValid` is set if the
  *          checksum is verified, and is cleared otherwise
- * @param   hdynamixel pointer to a Dynamixel_HandleTypeDef structure that
- *          contains the configuration information for the motor
- * @return  The voltage in volts if the last read is valid, otherwise
- *          INFINITY
  */
 float Dynamixel_GetVoltage(Dynamixel_HandleTypeDef* hdynamixel){
 	// Read data from motor
@@ -54,25 +55,26 @@ days_t Days_GetDay(){
     return theDay;
 }
 ```
-6. All structs and enums must have their own documentation, and same for their members. The documentation of a struct or enum should precede the definition of the struct or enum, and should use the @brief tag. For documenting members of a struct or enum, the comment must be added right after the member using the < marker after opening the comment block. Example:
+6. All structs and enums must have their own documentation, and as a rule of thumb their members should be documented too. The documentation of a struct or enum should precede the definition of the struct or enum, and should use the @brief tag. For documenting members of a struct or enum, the comment must be added right after the member using the < marker after opening the comment block. Example:
 ```
 /** @brief Enumerates the names of the week */
 typedef enum{
     MONDAY,    /**< The first day of the week     */
     TUESDAY,   /**< The second day of the week    */
     WEDNESDAY, /**< The third day of the week     */
-    THURSDAY,  /**< The fouth day of the week     */
+    THURSDAY,  /**< The fourth day of the week    */
     FRIDAY,    /**< The fifth day of the week     */
     SATURDAY,  /**< The first day of the weekend  */
     SUNDAY     /**< The second day of the weekend */
 }days_e;
 ```
+In this case it would have been okay to omit the member documentation since it does not add anything. However, if the enum was used to enumerate states of a controller, this omission would not have been acceptable.
 
 
 # Naming
 0. Function and variable names must be descriptive
-1. (**C only**) Function names should be preceded by the name of the module they are associated with followed by an underscore. Example: `Dynamixel_GetVoltage` is a function from the _Dynamixel_ module that gets the voltage of an actuator
-2. Never begin the name of anything with an underscore, such identifiers are generally reserved so we don't want to take any risks
+1. (**C only**) Function names should be preceded by the name of the module they are associated with followed by an underscore. Example: `Dynamixel_GetVoltage` is a function from the Dynamixel module that gets the voltage of an actuator
+2. Never begin the name of anything with an underscore. Such identifiers are generally reserved, so we don't want to take any risks
 3. A name should only be all caps when it is for a constant or macro. The exception is for when the name is very short and rule 0 is satisfied better by having all caps
 
 
@@ -105,9 +107,8 @@ private:
 
 
 # Unit testing
-1. All hardware and OS-related functions should be in separate classes to facilitate mocking
-2. All hardware and OS-related functions should be contained in virtual wrappers to facilitate mocking
-3. All classes should be testable via unit testing
+1. All hardware and OS-related functions must be in wrapper classes which inherit from an interface class (i.e. abstract class) to facilitate mocking
+3. The test driver for a component must follow a name of the form \<component\>_test.cpp
 
 
 # Const-qualified function arguments and class methods (C++ only)
@@ -192,10 +193,9 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef* huart){
 }
 ```
 A few things to note here:
-1. The callback function `HAL_UART_RxCpltCallback` shown above should be located in usart.c, while the `DataReceiptTask` should be in freertos.c
-2. The `xTaskNotifyWait` timeout argument is MAX_DELAY_TIME. In this example, this would be a user-defined constant equal to the maximum acceptable wait time. Any longer than this, and program execution resumes in this thread, but with `status` equal to an error code, which enables us to react to the issue
-3. In the callback function, we use an if statement so that the callback can be implemented differently for each instance of the communication module
-4. We must use xTaskNotifyFrom**ISR** in the callback functions
+1. The `xTaskNotifyWait` timeout argument is MAX_DELAY_TIME. In this example, this would be a user-defined constant equal to the maximum acceptable wait time. Any longer than this, and program execution resumes in this thread, but with `status` equal to an error code, which enables us to react to the issue
+2. In the callback function, we use an if statement so that the callback can be implemented differently for each instance of the communication module
+3. We must use xTaskNotifyFrom**ISR** in the callback functions
 
 NOTE: The callback function for, say, the USART modules, will not be included in usart.c by default. You have to write this function yourself. However, if you go to (for example) Drivers/stm32h7xx_HAL_Driver/src/stm32h7xx_hal_uart.c, you can find _weak_ definitions for the callback functions by searching for the text "callbacK'. These weak functions specify the exact form that the callback function must have in order for it to be called. The __weak attribute just means that in order to use this function, you need to provide an implementation for it.
 
@@ -211,7 +211,7 @@ NOTE: The callback function for, say, the USART modules, will not be included in
 1. Prefer to use enums wherever it makes sense in terms of enhancing readability
 2. (**C++ only**) Prefer to use enum classes over regular enums
 ```
-/** @brief Colors of the rainbow *./
+/** @brief Colors of the rainbow */
 enum class Colors{
     RED,
     ORANGE,
@@ -240,7 +240,7 @@ switch(myColor){
 
 
 # Scope qualifiers
-1. Never allocate storage for a variable in a header file; this creates many issues that have to do with variables being redefined, etc. Instead, allocate variables in the .c file of the module the header is related to, and declare the variable in the header using the keyword extern. **C++ only:** the extern keyword must not be omitted in the header, and extern must be used in all files that use a given constant if it is to be shared. Note: keep in mind that global variables are generally bad practice, so usage of this technique should be rather limited
+1. Never allocate storage for a variable in a header file; this creates many issues that have to do with variables being redefined, etc. Instead, allocate variables in the .c file of the module the header is related to, and declare the variable in the header using the keyword extern. **C++ only:** the extern keyword must not be omitted in the header, and extern must be used in all files that use a given constant if it is to be shared. **Note: keep in mind that global variables are generally bad practice, so usage of this technique should be rather limited**.
 
 Example:
 
@@ -265,7 +265,24 @@ extern uint8_t importantNumber;
 extern const SOME_CONST;
 ...
 ```
-2. **C only:** If a variable or function can be made static, it should be static. When static variables and functions are defined in the scope of a file, it makes them "private" in the sense that they can only be seen from within the file (or any file which includes it). Having private data and functions is often useful. Example: by making sensitive data static, you protect it from being tampered with from outside the library which is using it, thus reducing the probability that the code will be misused. **C++ only:** same thing as above, but for private class members. **The spirit of this rule is to minimize the interfaces you expose across the program**
+2. **C only:** If a variable or function can be made static, it should be static. When static variables and functions are defined in the scope of a file, it makes them "private" in the sense that they can only be seen from within the file (or any file which includes it). Having private data and functions is often useful. Example: by making sensitive data static, you protect it from being tampered with from outside the library which is using it, thus reducing the probability that the code will be misused. **C++ only:** same thing as above, but for private class members. **The spirit of these scope rules is to minimize the interfaces you expose across the program**
+
+
+# Typecasting
+1. (**C++ only**) Prefer to use static_cast\<\>() over C-style typecasting. Example
+```
+char initial = 'T';
+
+// Good
+uint8_t byte = static_cast<uint8_t>(initial);
+
+// Not as good
+uint8_t byte = (uint8_t)initial;
+```
+
+
+# Compiler warnings
+1. Any code written by us should be free of compiler warnings. Any exception must be documented
 
 
 # Dead code
