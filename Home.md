@@ -12,7 +12,7 @@ At a glance, the flow to add a feature to the Robot program is as follows:
 
 # Documentation
 We have a [[programming style guide|Programming Style Guide]] to improve code & documentation consistency. On that note, please see our external documentation site here:
-https://utra-robosoccer.github.io/soccer-embedded/Robot/Doc/html/index.html
+https://utra-robosoccer.github.io/soccer-embedded/docs/html/index.html
 
 # Testing
 We are using Google Test/Mock for unit testing our code and mocking our peripherals. Our RobotTest program already has this set up under version control, but to document our learnings we have provided instructions for how to get this set up for the first time with the STM32 tools here: [[Setting Up Google Test (gtest) and Google Mock (gmock)]].
