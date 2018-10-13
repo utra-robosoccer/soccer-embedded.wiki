@@ -1,6 +1,8 @@
 # Overview
 Hardware mocking allows us to test our code right up to the point where it requires hardware functionality. It is generally a 3-step process as described below. This short tutorial will demonstrate how to mock a UART peripheral. The code is highly simplified; in reality, all code should be documented and the interface would include several other functions.
 
+![Mocking Overview](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/Mocking.jpg)
+
 # Steps
 ## 1. Create the interface
 First, we create an _interface_ class, also called an abstract class in C++. An interface class has public methods, and provides and implementation for none of them (except the destructor since it is mandatory). All the methods it defines are virtual, meaning that child classes will have to provide an implementation for them. **An interface is a contract, and what we mean by this is that any code which needs to use a UART will be able to use the interface without knowing how the methods are implemented.** That is, all the code which will use the hardware only has knowledge of the interface. This is key! For example, any code can call the transmit function below and know what it does without needing to know how it works.
