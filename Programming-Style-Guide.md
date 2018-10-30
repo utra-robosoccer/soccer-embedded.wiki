@@ -203,7 +203,6 @@ void DataReceiptTask(void){
   * @param  huart pointer to a UART_HandleTypeDef structure that contains
   *         the configuration information for UART module corresponding to
   *         the callback
-  * @return None
   */
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef* huart){
     BaseType_t xHigherPriorityTaskWoken = pdFALSE;
