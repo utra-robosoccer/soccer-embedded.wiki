@@ -10,6 +10,6 @@
   * [Hardware Mocking](https://github.com/utra-robosoccer/soccer-embedded/wiki/Tutorial:-Mocking-hardware-with-GMock)
   * [Template Classes for GMock](https://github.com/utra-robosoccer/soccer-embedded/wiki/Template-classes-for-gmock)
   * [Unit Tests](https://github.com/utra-robosoccer/soccer-embedded/wiki/How-To:-Unit-Testing)
-  * [Runtime Tests]()
+  * [Runtime Tests](https://github.com/utra-robosoccer/soccer-embedded/wiki/Runtime-Tests)
 * Other
   * [How To: Submodules](https://github.com/utra-robosoccer/soccer-embedded/wiki/Submodules)
