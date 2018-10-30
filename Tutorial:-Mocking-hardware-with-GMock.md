@@ -10,7 +10,7 @@ First, we create an _interface_ class, also called an abstract class in C++. An 
 There is only a header file associated with this class.
 
 UartInterface.h
-```
+```C++
 class UartInterface{
 public:
     virtual ~UartInterface() {}
@@ -33,7 +33,7 @@ public:
 
 ## 2. Create the Implementation Class
 Next, we create a class which inherits from the interface. This new class, UartInterfaceImpl, provides a concrete implementation for the interface. We use UartInterfaceImpl in the actual runtime code. For example, if we write the following code, we should notice the real hardware UART module transmitting "hello world!".
-```
+```C++
 #include "usart.h"
 UartInterfaceImpl uart1;
 char msg[] = "hello world!;
@@ -43,7 +43,7 @@ uart1.transmit(&huart1, static_cast<uint8_t*>(msg), sizeof(msg), 10);
 There is a header file and a cpp file associated with this implementation class.
 
 UartInterfaceImpl.h
-```
+```C++
 #include "UartInterface.h"
 class UartInterfaceImpl : public UartInterface{
 public:
@@ -67,7 +67,7 @@ public:
 ```
 
 UartInterfaceImpl.cpp
-```
+```C++
 UartInterfaceImpl::UartInterfaceImpl(){
 
 }
@@ -117,7 +117,7 @@ The mock class uses GMock to create stub implementations for the methods in the 
 The mock class is implemented in a single header file.
 
 MockUartInterface.h
-```
+```C++
 #include "UartInterface.h"
 class MockUartInterface : public UartInterface{
 public:
@@ -147,7 +147,7 @@ public:
 Suppose we have a UartDriver class which is basically a facade for the UartInterface. It is a facade because it only provides transmit() and receive() methods while the UartInterface may provide transmitPoll(), transmitIT(), transmitDMA(), etc. Users of the UartDriver would not need to understand how it talks with the UartInterface, but they know it takes care of their hardware calls for them.
 
 UartDriver.h
-```
+```C++
 #include "UartInterface.h"
 class UartDriver{
 public:
@@ -161,7 +161,7 @@ private:
 ```
 
 In a unit test, we would initialize this UartDriver as follows:
-```
+```C++
 #include "UartDriver.h"
 #include "MockUartInterface.h"
 
@@ -173,7 +173,7 @@ driver.transmit(...);
 ```
 
 In production code, we would initialize this UartDriver as follows:
-```
+```C++
 #include "UartDriver.h"
 #include "UartInterfaceImpl .h"
 
