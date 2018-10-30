@@ -7,4 +7,4 @@ The following steps will ensure that code can be thoroughly tested independent o
 4. Run the unit tests under all configurations (e.g. Test_F4 and Test_F7) to ensure the new code is portable to all supported hardware options
 
 # Unit Testing
-TODO
+TODO: tutorial on writing unit tests & brief overview of test-driven development. Also go over how to fake calls to the hardware to test data processing algorithms 
