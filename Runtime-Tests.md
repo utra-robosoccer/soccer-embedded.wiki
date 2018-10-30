@@ -40,7 +40,8 @@ TODO - for now summarize what Robert has in the readme in the lwip folder in dev
 # Clean up
 Put things back the way you found them :)
 
-Checklist:
+Rough checklist:
+
 0. If runtime verification failed, program the old embedded program into the microcontroller before packing up
 1. Turn off robot
 2. Detach programmer
