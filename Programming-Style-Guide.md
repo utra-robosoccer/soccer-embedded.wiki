@@ -16,8 +16,8 @@ Indentations must consist of 4 spaces (no tabs!). You can configure Eclipse (and
 4. Code examples embedded within Doxygen comments must either use ticks "`", or @code @endcode to denote code.
 
 Example in C:
-```
 file.h
+```C
 /**
  * @brief  Reads the motor supply voltage
  * @param  hdynamixel pointer to a Dynamixel_HandleTypeDef structure that
@@ -26,8 +26,9 @@ file.h
  *         INFINITY
  */
 float Dynamixel_GetVoltage(Dynamixel_HandleTypeDef* hdynamixel);
-
+```
 file.c
+```C
 /**
  * @details Reads address 0x2A in the motor RAM to see what the current voltage
  *          is. The value retrieved from motor is 10 times the actual voltage.
@@ -46,7 +47,7 @@ float Dynamixel_GetVoltage(Dynamixel_HandleTypeDef* hdynamixel){
 }
 ```
 5. Doxygen-style comments must be started as a C-style comment block with two *'s. Example:
-```
+```C
 /**
  * @brief  Gets the day of the week
  * @return The day of the week
@@ -56,7 +57,7 @@ days_t Days_GetDay(){
 }
 ```
 6. All structs and enums must have their own documentation, and as a rule of thumb their members should be documented too. The documentation of a struct or enum should precede the definition of the struct or enum, and should use the @brief tag. For documenting members of a struct or enum, the comment must be added right after the member using the < marker after opening the comment block. Example:
-```
+```C
 /** @brief Enumerates the names of the week */
 typedef enum{
     MONDAY,    /**< The first day of the week     */
@@ -76,7 +77,7 @@ In this case it would have been okay to omit the member documentation since it d
 1. Never begin the name of anything with an underscore. Such identifiers are generally reserved, so we don't want to take any risks
 2. A name should only be all caps when it is for a constant or macro. The exception is for when the name is very short and rule 0 is satisfied better by having all caps
 3. If you read the name of a bool out loud, it should essentially sound like a claim. For example:
-```
+```C++
 bool isInitialized = mySpecialFunction();
 if(!isInitialized){
     return;
@@ -104,7 +105,7 @@ using i2c::MPU6050; // Good (using declaration)
 1. Constructors must initialize their objects to a valid internal state
 2. Constructors must not perform any I/O
 3. The layout of class and struct members/methods based on visibility must be like so:
-```
+```C++
 class Example{
 public:
 ...
@@ -116,7 +117,7 @@ private:
 
 ```
 4. Private class members start with the prefix "m_". Example:
-```
+```C++
 class Example{
 public:
 ...
@@ -170,7 +171,7 @@ Sometimes when using non-blocking I/O, you don’t want a task to continue execu
 3. Implement the callback function. This differs slightly depending on which communication module is being used, but it is required that certain names are used for the callback functions (will get to this in a bit). Regardless, each callback function consists of checking the module instance, and then giving the semaphore from ISR. The callback function is called at the end of a non-blocking transfer after all bytes have been received (for DMA) or after all bits have been received (for interrupt-based)
 
 Example:
-```
+```C++
 /**
  * @brief   receives a character of data via the UART2 module using interrupt-
  *          based I/O
@@ -230,7 +231,7 @@ NOTE: The callback function for, say, the USART modules, will not be included in
 # Enums
 1. Prefer to use enums wherever it makes sense in terms of enhancing readability
 2. (**C++ only**) Prefer to use enum classes over regular enums
-```
+```C++
 /** @brief Colors of the rainbow */
 enum class Colors{
     RED,
@@ -260,26 +261,19 @@ switch(myColor){
 
 
 # Scope qualifiers
-1. Never allocate storage for a variable in a header file; this creates many issues that have to do with variables being redefined, etc. Instead, allocate variables in the .c file of the module the header is related to, and declare the variable in the header using the keyword extern. **C++ only:** the extern keyword must not be omitted in the header, and extern must be used in all files that use a given constant if it is to be shared. **Note: keep in mind that global variables are generally bad practice, so usage of this technique should be rather limited**.
+1. Never allocate storage for a variable in a header file; this creates many issues that have to do with variables being redefined, etc. Instead, allocate variables in the .c file of the module the header is related to, and declare the variable in the header using the keyword extern. **Note: keep in mind that global variables are generally bad practice, so usage of this technique should be rather limited**.
 
 Example:
 
-module.c
-```
+module.c/.cpp
+```C++
 ...
 uint8_t importantNumber;
 const SOME_CONST = 42;
 ...
 ```
-module.cpp
-```
-...
-uint8_t importantNumber;
-extern const SOME_CONST = 42;
-...
-```
 module.h
-```
+```C++
 ...
 extern uint8_t importantNumber;
 extern const SOME_CONST;
@@ -290,7 +284,7 @@ extern const SOME_CONST;
 
 # Typecasting
 1. (**C++ only**) Prefer to use static_cast\<\>() over C-style typecasting. Example
-```
+```C++
 char initial = 'T';
 
 // Good
