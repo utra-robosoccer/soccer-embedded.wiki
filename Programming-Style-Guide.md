@@ -325,7 +325,7 @@ uint8_t byte = (uint8_t)initial;
 
 
 # Compiler warnings
-1. Any code written by us should be free of compiler warnings. Any exception must be documented
+1. Any code written by us should be free of compiler warnings. Any exception should be documented
 
 
 # Dead code
