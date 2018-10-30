@@ -19,7 +19,7 @@ These are notes taken during Hannah's presentation of gtest & gmock:
 
 Now you should be able to use Google Test. Example:
 
-```
+```C++
 #include <iostream>
 #include <gtest/gtest.h>
 using namespace std;
