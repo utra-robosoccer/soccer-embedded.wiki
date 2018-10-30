@@ -2,7 +2,21 @@ This document provides guidelines to improve code consistency across files worke
 
 
 # File layout
-All new files should be based on the templates in the Templates folder. This keeps the layout of files consistent, which improves organization. Also, the templates contain some basic fields at the top which must be filled out in order for Doxygen to parse the file
+1. All new files should be based on the templates in the Templates folder. This keeps the layout of files consistent, which improves organization. Also, the templates contain some basic fields at the top which must be there for Doxygen to parse the file
+2. Lines should not exceed 80 characters. Function invocations can be split across several lines, and temporary variables can be introduced instead of chaining methods. There are many different styles when it comes to splitting function invocations across lines, so check through our code, look online, and stick with a style you love. Example:
+```C++
+// Bad
+bool success = unnecessarilyLongFunctionNameForNoGoodReason(whatAmIEvenThinking, 42, BIT_MASK, A_FOURTH_ARG, WHOA);
+...
+// Good - doesn't exceed 80 characters on any line, and is easier to read
+bool success = unnecessarilyLongFunctionNameForNoGoodReason(
+    whatAmIEvenThinking,
+    42,
+    BIT_MASK,
+    A_FOURTH_ARG,
+    WHOA
+);
+```
 
 
 # Indentation
@@ -38,7 +52,11 @@ file.c
  */
 float Dynamixel_GetVoltage(Dynamixel_HandleTypeDef* hdynamixel){
 	// Read data from motor
-	uint8_t retVal = (uint8_t)Dynamixel_DataReader(hdynamixel, REG_CURRENT_VOLTAGE, 1);
+	uint8_t retVal = (uint8_t)Dynamixel_DataReader(
+            hdynamixel,
+            REG_CURRENT_VOLTAGE,
+            1
+        );
 
 	if(hdynamixel->_lastReadIsValid){
 		return((float)(retVal / 10.0));
@@ -184,7 +202,14 @@ void DataReceiptTask(void){
     uint32_t notification;
     for(;;){
         HAL_UART_Receive_IT(&huart2, rxChar, 1);
-        status = xTaskNotifyWait(0, NOTIFIED_FROM_RX_ISR, &notification, MAX_DELAY_TIME);
+
+        status = xTaskNotifyWait(
+            0,
+            NOTIFIED_FROM_RX_ISR,
+            &notification,
+            MAX_DELAY_TIME
+        );
+
         if(status != pdTRUE){
 	    // xTaskNotifyWait timed out; handle error here
 	}
@@ -207,7 +232,12 @@ void DataReceiptTask(void){
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef* huart){
     BaseType_t xHigherPriorityTaskWoken = pdFALSE;
     if(huart -> instance == USART2){
-        xTaskNotifyFromISR(DataReceiptTaskHandle, NOTIFIED_FROM_RX_ISR, eSetBits, &xHigherPriorityTaskWoken);
+        xTaskNotifyFromISR(
+            DataReceiptTaskHandle,
+            NOTIFIED_FROM_RX_ISR,
+            eSetBits,
+            &xHigherPriorityTaskWoken
+        );
     }
     portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 }
