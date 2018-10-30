@@ -1,4 +1,4 @@
-This document provides certain guidelines to improve code consistency across files worked on by different members
+This document provides guidelines to improve code consistency across files worked on by different people on the team.
 
 
 # File layout
@@ -10,8 +10,8 @@ Indentations must consist of 4 spaces (no tabs!). You can configure Eclipse (and
 
 
 # Comments
-1. Each file must contain a Doxygen-style comment at the top with the @file, @brief, and @author statements filled
-2. Each file should correspond to some module, and thus should define a Doxygen group (@defgroup or @addtogroup) encompassing the file contents
+1. Each file must contain a Doxygen-style comment at the top with the @file tag. The @author statement should be filled, and the @brief should be filled too except when it is completely obvious
+2. Each file should correspond to some module, and thus should define a Doxygen group (@defgroup) encompassing the file contents. The group definition should be in the module's header file, and any other files inside that module should add themselves to the group via the @ingroup tag
 3. Functions must contain a Doxygen-style comment above them. @brief statements should be no more than 2 lines, and further details should be in @details. All parameters must be documented using @param, and the return value must be documented using @retval or @return. **C++ only:** anything related to the _interface_, that is, how to use the function (so @brief, @param, @return, etc.) should be documented in the header file. Any further details (@details) should be in the implementation file (i.e. the .cpp file).
 4. Code examples embedded within Doxygen comments must either use ticks "`", or @code @endcode to denote code.
 
@@ -19,11 +19,11 @@ Example in C:
 ```
 file.h
 /**
- * @brief   Reads the motor supply voltage
- * @param   hdynamixel pointer to a Dynamixel_HandleTypeDef structure that
- *          contains the configuration information for the motor
- * @return  The voltage in volts if the last read is valid, otherwise
- *          INFINITY
+ * @brief  Reads the motor supply voltage
+ * @param  hdynamixel pointer to a Dynamixel_HandleTypeDef structure that
+ *         contains the configuration information for the motor
+ * @return The voltage in volts if the last read is valid, otherwise
+ *         INFINITY
  */
 float Dynamixel_GetVoltage(Dynamixel_HandleTypeDef* hdynamixel);
 
@@ -73,17 +73,29 @@ In this case it would have been okay to omit the member documentation since it d
 
 # Naming
 0. Function and variable names must be descriptive
-1. (**C only**) Function names should be preceded by the name of the module they are associated with followed by an underscore. Example: `Dynamixel_GetVoltage` is a function from the Dynamixel module that gets the voltage of an actuator
-2. Never begin the name of anything with an underscore. Such identifiers are generally reserved, so we don't want to take any risks
-3. A name should only be all caps when it is for a constant or macro. The exception is for when the name is very short and rule 0 is satisfied better by having all caps
+1. Never begin the name of anything with an underscore. Such identifiers are generally reserved, so we don't want to take any risks
+2. A name should only be all caps when it is for a constant or macro. The exception is for when the name is very short and rule 0 is satisfied better by having all caps
+3. If you read the name of a bool out loud, it should essentially sound like a claim. For example:
+```
+bool isInitialized = mySpecialFunction();
+if(!isInitialized){
+    return;
+}
+```
+4. (**C only**) Function names should be preceded by the name of the module they are associated with followed by an underscore. Example: `Dynamixel_GetVoltage` is a function from the Dynamixel module that gets the voltage of an actuator
+
 
 
 # Memory
-1. Heap usage is disallowed. Objects may either have static storage duration (i.e. allocated at compile time), or be stack allocated
+1. Heap usage is disallowed. Objects may either have static storage duration (i.e. allocated at compile time), or be allocated on the stack
 
 
 # Namespaces (C++ only)
-1. The using directive must not be used, but using declarations may be used
+1. The using directive must not be used, but using declarations may be used. Using directives introduce all the names from a namespace into the current scope, while using declarations introduce only a specific name.
+```
+using namespace i2c; // Bad (using directive)
+using i2c::MPU6050; // Good (using declaration)
+```
 2. Header files must not have anonymous namespaces
 3. All functions and data structures besides main should not reside in the global namespace. Instead, they should be in named or anonymous namespaces
 
@@ -103,11 +115,19 @@ private:
 };
 
 ```
-4. Prefer less inheritance
+4. Private class members start with the prefix "m_". Example:
+```
+class Example{
+public:
+...
+private:
+    uint8_t m_secret;
+};
+```
 
 
 # Unit testing
-1. All hardware and OS-related functions must be in wrapper classes which inherit from an interface class (i.e. abstract class) to facilitate mocking
+1. All hardware and OS-related functions must be in wrapper classes which inherit from an interface class (i.e. abstract class) to facilitate mocking. These hardware-facing classes should not have data members, only functions.
 3. The test driver for a component must follow a name of the form \<component\>_test.cpp
 
 
@@ -121,9 +141,9 @@ private:
 
 
 # TODOs
-Whenever you think of something that needs to be done, write a "TODO" comment so that we won't forget about it. Any comment beginning with "TODO:" catches Eclipse's attention, so it is easy to track these and come back to them later. Example:
+Whenever you think of something that needs to be done, write a "TODO" comment so that we won't forget about it. Any comment beginning with "TODO" catches Eclipse's attention, so it is easy to track these and come back to them later. Also, put your name after the TODO so that if someone sees it in the future they'll know who to ask if they have any questions. Example:
 ```
-uint8_t foo = -1; // TODO: Foo should not be assigned a negative value if it is unsigned
+uint8_t foo = -1; // TODO(tyler): Foo should not be assigned a negative value if it is unsigned
 
 ```
 
