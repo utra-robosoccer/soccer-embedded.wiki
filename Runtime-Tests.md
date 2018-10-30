@@ -2,6 +2,7 @@ Runtime tests involve programming code into the microcontroller and comparing th
 
 # Overview
 Runtime tests have 5 major steps:
+
 0. Compiling the program
 1. Retrieving the robot and opening it up
 2. Programming the executable into the microcontroller
