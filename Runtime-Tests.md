@@ -16,7 +16,7 @@ Runtime tests have 5 major steps:
 This page will focus on steps 1 through 6.
 
 # Retrieving the robot and opening it up
-For instructions on retrieving the robot, please ask an embedded member or lead via Slack or Messenger. To access the microcontroller for programming and testing, use a screwdriver to open up the back of the robot
+For instructions on retrieving the robot, please ask an embedded member or lead via Slack or Messenger. To access the microcontroller for programming and testing, use a screwdriver to open up the back of the robot (there's usually one in the robot's case).
 
 # Programming the Microcontroller
 A programmer is a standalone module used to load code onto a microcontroller. All of ST's Nucleo boards come with an integrated programmer. We disassembled one such Nucleo board and have dedicated its programmer for use on the robot. It is typically kept in the robot's case. The image below is a visual guide on how to connect it to the PCB; the programmer is the bottom-most board. **Note: as long as the programmer is connected to the PCB, it must be plugged into your computer for the microcontroller to function correctly.** This is because the programmer holds the microcontroller in a reset state if it is not powered on.
