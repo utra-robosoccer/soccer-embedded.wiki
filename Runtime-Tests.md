@@ -19,13 +19,21 @@ This page will focus on steps 1 through 6.
 For instructions on retrieving the robot, please ask an embedded member or lead via Slack or Messenger. To access the microcontroller for programming and testing, use a screwdriver to open up the back of the robot
 
 # Programming the Microcontroller
-TODO
+A programmer is a standalone module used to load code onto a microcontroller. All of ST's Nucleo boards come with an integrated programmer. We disassembled one such Nucleo board and now used its programmer module as a dedicated programmer for the robot. This programmer is typically kept in the robot's case. The image below is a visual guide on how to connect the programmer to the PCB; the programmer is the bottommost board.
+
+![Connection to Programmer](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/PCB_Programmer_Connection.jpg)
+
+The image below is a reference showing the signals on each pin used for programming and communication.
+
+![PCB Pins For Programming and Communication](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/PCB_Labelled.jpg)
 
 # Connecting the Peripherals
 The PC comm link is likely the only connection that will need to be made at the time of the test. The motors and IMU generally remain connected to the PCB. The soccer-pcb repository contains the schematics and layout files for the PCB, which can be viewed with the free version of the EDA tool Eagle. At the time of this writing, the folder containing the PCB files is STM32F446RE_subcircuit.
 
 ## PC Comm via UART
 TODO: picturing showing UART pins labeled on the PCB. Explain how to connect to a USB to serial converter, and also mention native UART for the Jetson
+
+![Connection to PC via Virtual Serial Port](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/PCB_Comm_Connection.jpg)
 
 ## PC Comm via Ethernet
 TODO (future development)
