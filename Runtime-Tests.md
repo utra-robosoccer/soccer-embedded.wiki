@@ -43,7 +43,7 @@ The robot should be supplied with 12.4 V. It is usually easiest to do this via a
 
 # Talking to the embedded systems from a PC script (running the tests)
 ## Virtual Serial Port (USB to Serial)
-When testing from a PC, open up soccer-communication/soccer_hardware_manual.py in your favourite Python IDE or text editor. In the __main__ block, set the COM port appropriately. This script loads a static trajectory, and every time you press enter, it sends a new column to the microcontroller and receives its response. Every so often, the sensor data is printed out on the screen. To change how frequently sensor data is printed out, edit the modulo divisor in receiveWithChecks(). Note that if you print out too frequently, PC-side performance will suffer.
+When testing from a PC, open up soccer-communication/soccer_hardware_manual.py in your favourite Python IDE or text editor. In the \_\_main\_\_ block, set the COM port appropriately. This script loads a static trajectory, and every time you press enter, it sends a new column to the microcontroller and receives its response. Every so often, the sensor data is printed out on the screen. To change how frequently sensor data is printed out, edit the modulo divisor in receiveWithChecks(). Note that if you print out too frequently, PC-side performance will suffer.
 
 Several trajectories can be tried if desired, but caution must be exercised as many of them correspond to big ranges of motion, which may alter the stability of the robot. One good test it to send the all 0 vector; this causes the robot to straighten all its limbs, which is a nice, stable position for it.
 
