@@ -18,13 +18,13 @@ In summary, blackboxing allows you to test your software components from the com
 
 ## Your First Test
 First, we need to include the framework headers.
-```
+```C++
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 ```
 
 The `TEST()` macro is used to create tests. It takes 2 arguments like so:
-```
+```C++
 TEST(ComponentName, TestName){
 ...
 }
@@ -32,7 +32,7 @@ TEST(ComponentName, TestName){
 
 The first argument is the name of the software component being tested. Chances are, all tests in the same file should have the same first argument, since each test file should test only 1 software component. The second argument is a description of what should happen in the test. Consider the fictitious example where `ComponentName = Queue` and `TestName = ShouldBeginEmpty`. Then "ComponentName TestName" more or less reads as "queue should begin empty", and we understand that the test is going to assert a new queue has no items in it. Assuming the fictitious Queue class in this example provides an isEmpty method, we could implement this test as follows:
 
-```
+```C++
 TEST(Queue, ShouldBeginEmpty){
     testQ Queue();
     ASSERT_TRUE(testQ.isEmpty());
