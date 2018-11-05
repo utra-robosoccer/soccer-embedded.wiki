@@ -76,6 +76,12 @@ while (1)
 **TODO: Insert pics**
 
 ## System Workbench: Compiling & Programming
+To compile, either press the hammer icon or right-click the project in the Project Explorer and choose the Build Project option.
 
+After the project has built successfully, plug the development board into your computer. Then, load the executable into the microcontroller by pressing the green play button at the top panel, or choosing the Run As -> 1 Ac6 STM32 C/C++ Application option after right-clicking the project.
+
+After following these steps, you should see the LED on the microcontroller blinking at 1 Hz.
+
+At this point, it is also worthwhile to mention that a full-featured debugger can be accessed through the System Workbench IDE via the debug button at the top panel, or choosing the Debug As -> 1 Ac6 STM32 C/C++ Application option after right-clicking the project.
 
 **TODO: Insert pics**
