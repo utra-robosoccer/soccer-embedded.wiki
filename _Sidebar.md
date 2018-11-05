@@ -13,5 +13,6 @@
   * [Runtime Tests](https://github.com/utra-robosoccer/soccer-embedded/wiki/Runtime-Tests)
 * STM32 Tutorials
   * [Getting Started with Cube and System Workbench](https://github.com/utra-robosoccer/soccer-embedded/wiki/STM32:-Getting-Started-with-Cube-and-System-Workbench)
+  * [Communication Between MCU and PC](https://github.com/utra-robosoccer/soccer-embedded/wiki/STM32:-Communication-Between-MCU-and-PC)
 * Other
   * [How To: Submodules](https://github.com/utra-robosoccer/soccer-embedded/wiki/Submodules)
