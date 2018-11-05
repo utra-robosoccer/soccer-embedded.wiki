@@ -46,3 +46,36 @@ At this point, our project is all set up and we can see Cube automatically tells
 We can now generate the Eclipse project and peripheral initialization code. To do this, click Project -> Generate Code. Choose the option "Open Project" to open the project in the System Workbench IDE. You may need to create a new Eclipse workspace. It is suggested that you use 1 workspace for all embedded projects. You can import and remove projects from a workspace as needed to keep it organized.
 
 **TODO: Insert pics**
+
+## System Workbench: a Look at the Files
+Upon opening the project in the System Workbench, we can take a look at some key files in the Src and Inc directories:
+- `Src/main.c`: contains the `main` function, from which all program execution begins. We notice this function automatically calls some peripheral initialization functions before entering a while loop which user code can go into
+- `Src/gpio.c`: implements functions for initializing the GPIO peripherals
+- `Inc/stm32l4xx_hal_conf.h`: public interface for the entire microcontroller. This header includes a lot of others, so essentially any file which includes this has access to all the HAL APIs
+
+**TODO: Insert pics**
+
+## System Workbench: Toggling the LED
+Let's open up stm32l4xx_hal_gpio.h. This can be found inside the Drivers folder. Inside the Outline panel in the System Workbench, we can see all the functions declared in this file (Window -> Show View -> Outline). These declarations form the public interface for the GPIO peripherals. From these declarations, we can see that the function `HAL_GPIO_TogglePin` should work well in our program. We can see this function takes in a GPIO port and GPIO pin as arguments. Going to `Inc/main.h`, we can see that using the LD3 alias in Cube for the LED pin has generated the GPIO port and pin macros `LD3_GPIO_Port` and `LD3_Pin`, respectively.
+
+We put this together to blink the LED at 1 Hz as follows:
+
+```
+/* USER CODE BEGIN WHILE */
+while (1)
+{
+
+/* USER CODE END WHILE */
+    HAL_GPIO_TogglePin(LD3_GPIO_Port, LD3_Pin);
+    HAL_Delay(500);
+/* USER CODE BEGIN 3 */
+
+}
+```
+
+**TODO: Insert pics**
+
+## System Workbench: Compiling & Programming
+
+
+**TODO: Insert pics**
