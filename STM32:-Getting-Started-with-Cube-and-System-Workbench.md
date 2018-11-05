@@ -79,7 +79,7 @@ From these declarations, we can see that the function `HAL_GPIO_TogglePin` shoul
 
 We put this together to blink the LED at 1 Hz as follows:
 
-```
+```C
 /* USER CODE BEGIN WHILE */
 while (1)
 {
