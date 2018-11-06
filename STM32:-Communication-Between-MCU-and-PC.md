@@ -78,7 +78,7 @@ Important points:
 ## System Workbench: Interrupt-Based TX and RX
 Suppose we would like to be able to send "Hello world!" to the PC twice per second while also being able to change the LED state by sending a command from the PC. If we were only able to use polled I/O, we would not be able to accomplish this reliably as we would be constrained to transmit and receive at separate times. To get around this, we use the interrupt-based APIs `HAL_UART_Transmit_IT()` and `HAL_UART_Receive_IT()`. Both of these functions will _initiate_ a transfer of bytes, then return and allow the CPU to continue executing instructions from the caller's context. Basically, the CPU operates in parallel with the UART hardware while it sends a single byte. When the byte is done being transmitted, the UART hardware generates an interrupt, and the auto-generated interrupt handler will load the next byte into the UART hardware, and the cycle begins again.
 
-Since `HAL_UART_Receive_IT()` returns immediately after being called, we need a way of checking whether it it is done before using the buffer. This can be done by checking polling the UART handle's state in our application loop, or by means of a _callback_. We'll look at the former option first, and will use the latter option when we go through DMA.
+Since `HAL_UART_Receive_IT()` returns immediately after being called, we need a way of checking whether it it is done before using the buffer. This can be done by polling the UART handle's state in our application loop, or by means of a _callback_. We'll look at the former option first, and will use the latter option when we go through DMA.
 
 ```C
 const uint32_t tx_timeout = 10; // ms
@@ -121,4 +121,8 @@ Important points:
 - The `HAL_GetTick()` returns the number of ms the program has been operating for (this is tracked by the "SysTick" hardware timer, which is always running). We can use this to time-trigger events
 
 ## System Workbench: DMA-Based TX and RX
-TODO: Go over DMA, then provide the same code example as for interrupt-based but use DMA. Go over callbacks as well maybe...?
+The DMA controller is a module completely distinct from the CPU. The CPU talks with the DMA controller to initiate data transfers of several bytes long, in general. Once the CPU performs this initial step, the DMA controller performs the entire transfer itself, and notifies the CPU via interrupt once it is entirely done. Imagine a scenario where you have 5 UARTs sending and receiving several bytes simultaneously at 1 Mbps. This would generate a ton of interrupts, causing the CPU to be frequently diverted from the application code. DMA has an obvious advantage in this case since the CPU is only needed at the start and the end of transfers. One caveat is that the CPU and DMA controller have to share the system bus to access memory, so if the CPU is involved in memory-intensive tasks the bus contention may cause a slowdown.
+
+The UART DMA APIs are very similar to the others for the most part. Sending uses `HAL_UART_Transmit_DMA()` and receiving uses `HAL_UART_Receive_DMA()`. One difference of note is that these can be configured to use _circular_ buffering. For example, if circular receive is used, then calling `HAL_UART_Receive_DMA()` will cause bytes to be read from the RX line into the buffer forever. This is good in cases where an unknown amount of data needs to be received or where the application must continuously be subscribed to the RX line.
+
+**TODO: code**
