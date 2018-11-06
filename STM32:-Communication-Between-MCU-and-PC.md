@@ -125,4 +125,56 @@ The DMA controller is a module completely distinct from the CPU. The CPU talks w
 
 The UART DMA APIs are very similar to the others for the most part. Sending uses `HAL_UART_Transmit_DMA()` and receiving uses `HAL_UART_Receive_DMA()`. One difference of note is that these can be configured to use _circular_ buffering. For example, if circular receive is used, then calling `HAL_UART_Receive_DMA()` will cause bytes to be read from the RX line into the buffer forever. This is good in cases where an unknown amount of data needs to be received or where the application must continuously be subscribed to the RX line.
 
-**TODO: code**
+There's no reason why we can't just replace the `HAL_UART_Transmit_IT()` call in the example above with `HAL_UART_Transmit_DMA`, and similarly for the receive functions, but we also mentioned earlier that we can use a callback instead of polling the UART handle state. So Let's check that out. First, open up `stm32l4xx_hal_uart.h` and scroll down to the functions whose names end in "Callback".
+
+**TODO: insert pic**
+
+These functions are all declared `__weak` which means they won't be compiled into your code unless you provide an implementation for them. If you _do_ provide an implementation, they'll automatically be called. For example, if we implement `HAL_UART_RxCpltCallback()`, then whenever the reception we initiate is complete, that function will be called automatically.
+
+Let's also enable circular receptions for the RX DMA stream (remember to generate the code after making this change!).
+
+```C
+/* Private variables ---------------------------------------------------------*/
+
+/* USER CODE BEGIN PV */
+static uint8_t ascii_value;
+/* Private variables ---------------------------------------------------------*/
+...
+int main(void){
+    uint32_t lastRunTime = HAL_GetTick();
+    uint32_t curTime;
+    const uint32_t tx_timeout = 10; // ms
+    const char tx_msg[] = "Hello world!";
+
+    HAL_UART_Receive_DMA(&huart2, &ascii_value, 1);
+    while (1)
+    {
+
+  /* USER CODE END WHILE */
+
+  /* USER CODE BEGIN 3 */
+        curTime = HAL_GetTick();
+        if(curTime - lastRunTime > 500){
+            lastRunTime = curTime;
+            HAL_UART_Transmit(&huart2, (uint8_t*)tx_msg, sizeof(tx_msg), tx_timeout);
+        }
+    }
+  /* USER CODE END 3 */
+
+}
+...
+/* USER CODE BEGIN 4 */
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
+    if(huart == &huart2){
+        uint8_t int_value = ascii_value - '0';
+        if(int_value <= 1){
+            HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, (GPIO_PinState)int_value);
+        }
+    }
+}
+/* USER CODE END 4 */
+```
+
+Important points:
+- Since we are using circular DMA, we only need to initiate the reception once. In a real-world situation, you'd probably want to implement the error callback to restart the transfer if there were communication errors
+- The reception event processing can all be moved into the callback, which more closely resembles how we envision the system's operation in an abstract sense
