@@ -129,7 +129,7 @@ There's no reason why we can't just replace the `HAL_UART_Transmit_IT()` call in
 
 **TODO: insert pic**
 
-These functions are all declared `__weak` which means they won't be compiled into your code unless you provide an implementation for them. If you _do_ provide an implementation, they'll automatically be called. For example, if we implement `HAL_UART_RxCpltCallback()`, then whenever the reception we initiate is complete, that function will be called automatically.
+These functions are all declared `__weak` which means they won't be compiled into your code unless you provide an implementation for them. If you _do_ provide an implementation, they'll automatically be called due to the magic of how HAL works. For example, if we implement `HAL_UART_RxCpltCallback()`, then whenever the reception we initiate is complete, that function will be invoked and our custom implementation will be executed.
 
 Let's also enable circular receptions for the RX DMA stream (remember to generate the code after making this change!).
 
@@ -141,6 +141,7 @@ static uint8_t ascii_value;
 /* Private variables ---------------------------------------------------------*/
 ...
 int main(void){
+    ...
     uint32_t lastRunTime = HAL_GetTick();
     uint32_t curTime;
     const uint32_t tx_timeout = 10; // ms
