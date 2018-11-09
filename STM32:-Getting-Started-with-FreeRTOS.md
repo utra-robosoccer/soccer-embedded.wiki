@@ -159,8 +159,8 @@ void StartRxTask(void const * argument){
 
 void StartTxTask(void const * argument){
     const char msg[] = "Hello world!";
-    const TickType_t TX_CYCLE_TIME = pdMS_TO_TICKS(500);
-    TickType_t xLastWakeTime = osKernelSysTick();
+    const uint32_t TX_CYCLE_TIME = osKernelSysTickMicroSec(500000);
+    uint32_t xLastWakeTime = osKernelSysTick();
 
     for(;;){
         // Wait for the next cycle.
@@ -170,6 +170,8 @@ void StartTxTask(void const * argument){
     }
 }
 ```
+
+**Note**: `osKernelSysTickMicroSec` is a macro which converts time in microseconds to OS ticks, which is what `osDelayUntil` takes in. This is good to use because it means the system will behave the same if for some reason the tick rate is changed
 
 ## Rx
 TODO
