@@ -63,7 +63,7 @@ int main(void)
   /* USER CODE BEGIN 3 */
 
   /* USER CODE END 3 */
-
+  }
 }
 ```
 
@@ -132,7 +132,46 @@ void StartTxTask(void const * argument){
 
 For the purposes of this tutorial, we will do all the coding inside these functions in `freertos.c`. However, real projects should use several files for better organization (one of the reasons we chose the "external" task code generation option in Cube is so that we could easily implement the threads in other files).
 
+# Quick Note on APIs
+Cortex Microcontroller Software Interface Standard (CMSIS) is a set standardized APIs for various types of embedded software. CMSIS-RTOS is the set of RTOS APIs, and one of the files Cube provides is the FreeRTOS implementation of these APIs. These can be accessed transparently through `cmsis_os.h`. It is suggested that these standardized CMSIS-RTOS APIs are used to improve code portability. For details, please see http://arm-software.github.io/CMSIS_5/RTOS2/html/genRTOS2IF.html
+
 # PC Communication
+Let us first include the usart header file.
+
+```C
+/* Private includes ----------------------------------------------------------*/
+/* USER CODE BEGIN Includes */     
+#include "usart.h"
+/* USER CODE END Includes */
+```
+
+## Tx
+We will begin by implementing the TX thread as it runs independently of the others. We wish for this thread to execute at a fixed frequency, namely 2 Hz, during which time the message "Hello world!" will be sent. We will use the `osDelayUntil` function ([FreeRTOS docs](https://www.freertos.org/vtaskdelayuntil.html)) to achieve this. Looking at the code below, we can see that after calling the DMA transmit function, the Tx thread will call `osDelayUntil`. This _delay_ function is not the same delay we usually think of (where the CPU wastes cycles comparing a counter to some value). Instead, _this_ delay causes the Tx thread to _yield_ ("block" itself) until the desired time of 500 ms has passed. As mentioned earlier, yielding causes the scheduler to run, thereby allowing a different thread to execute. This makes a lot of sense for a multitasking system.
+
+```C
+void StartRxTask(void const * argument){
+    for(;;){
+        // Need to block the Rx task since it is the highest priority. If we do
+        // not do this, the Rx task will execute forever and nothing else will
+        osDelay(1);
+    }
+}
+
+void StartTxTask(void const * argument){
+    const char msg[] = "Hello world!";
+    const TickType_t TX_CYCLE_TIME = pdMS_TO_TICKS(500);
+    TickType_t xLastWakeTime = osKernelSysTick();
+
+    for(;;){
+        // Wait for the next cycle.
+        osDelayUntil(&xLastWakeTime, TX_CYCLE_TIME);
+
+        HAL_UART_Transmit_DMA(&huart2, (uint8_t*)msg, sizeof(msg));
+    }
+}
+```
+
+## Rx
 TODO
 
 # Sharing Data Between Threads
