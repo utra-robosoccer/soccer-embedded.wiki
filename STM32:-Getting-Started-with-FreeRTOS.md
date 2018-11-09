@@ -1,4 +1,4 @@
-This page builds on top of the [previous tutorial](https://github.com/utra-robosoccer/soccer-embedded/wiki/STM32:-Communication-Between-MCU-and-PC) by extending it to run on top of FreeRTOS (free real-time operating system).
+This page builds on top of the [previous tutorial](https://github.com/utra-robosoccer/soccer-embedded/wiki/STM32:-Communication-Between-MCU-and-PC) by extending the program to run on top of FreeRTOS (free real-time operating system).
 
 # Overview: Why an OS?
 An operating system (OS) is a collection of algorithms which manage the microcontroller's resources—for example, scheduling the execution of _tasks_ ("threads") on the CPU. You are probably already familiar with the idea of tasks: reading from a sensor, executing a control algorithm, listening for commands, streaming data, generating control signals, etc. For simple systems, a state machine inside a super-loop is sometimes sufficient. However, this type of program does not scale well: adding in new tasks is laborious, and it can become difficult to satisfy timing requirements.
@@ -13,11 +13,11 @@ In the Configuration tab in Cube, place a check in the box under "FREERTOS" to e
 **TODO: Insert image**
 
 Upon opening this window we are greeted with the main configuration parameters for the operating system. A few worth pointing out are:
-- **USE_PREEMPTION**: if disabled, tasks will run until they block or yield (cooperative scheduling). If enabled, the scheduler will run the highest-priority task that is available. Typically we use preemptive 
+- **USE_PREEMPTION**: if disabled, tasks will run until they block or yield (cooperative scheduling). If enabled, the scheduler will run the highest-priority task that is available until it yields. We will use *preemptive*
 - **TICK_RATE_HZ**: the number of times per second the system traps into the OS to run the scheduler, service software timers, etc.
-- **Memory Allocation**: determines whether your system uses the heap, and consequently which FreeRTOS APIs are compiled (static, dynamic, or both).
+- **Memory Allocation**: determines whether your system uses the heap, and consequently which FreeRTOS APIs are compiled (static, dynamic, or both). We will use *static*
 
-Many embedded systems strictly use static allocation schemes, and we will do the same. The main reason is that dynamic allocation is an non-deterministic action, i.e. it can fail. It is difficult to handle such failures gracefully, and even worse, such failures many not appear for hours, weeks, or even years if they are related to heap fragmentation. **So change the memory allocation scheme to static**.
+**Note**: Many embedded systems strictly use static allocation schemes, and we will do the same. The main reason is that dynamic allocation is an non-deterministic action, i.e. it can fail. It is difficult to handle such failures gracefully, and even worse, such failures many not appear for hours, weeks, or even years if they are related to heap fragmentation.
 
 **TODO: Insert image**
 
@@ -130,7 +130,7 @@ void StartTxTask(void const * argument){
 /* USER CODE END Application */
 ```
 
-For the purposes of this tutorial, we will do all the coding in these functions, in `freertos.c`. However, real projects should use several files for better organization (one of the reasons we chose the "external" task code generation option in Cube is so that we could easily implement the threads in other files).
+For the purposes of this tutorial, we will do all the coding inside these functions in `freertos.c`. However, real projects should use several files for better organization (one of the reasons we chose the "external" task code generation option in Cube is so that we could easily implement the threads in other files).
 
 # PC Communication
 TODO
