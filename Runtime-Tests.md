@@ -47,7 +47,7 @@ When testing from a PC, open up soccer-communication/soccer_hardware_manual.py i
 
 Several trajectories can be tried if desired, but caution must be exercised as many of them correspond to big ranges of motion, which may alter the stability of the robot. One good test it to send the all 0 vector; this causes the robot to straighten all its limbs, which is a nice, stable position for it.
 
-TODO - ROS version
+The soccer_hardware.py script can also be used. If testing on the Jetson, it should automatically work by default, including interfacing with ROS. You can run it from your own PC using the command `python soccer_hardware.py --port=COM7 --ros=False` and it will loop through the trajectory without involving ROS. Note that `python soccer_hardware.py --help` will print out the list of commands.
 
 ## Ethernet
 TODO - for now summarize what Robert has in the readme in the lwip folder in development/, and link to it for further details
