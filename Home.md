@@ -20,5 +20,8 @@ We are using Google Test/Mock for unit testing our code and mocking our peripher
 # Design
 Our high-level design activities are documented across the threads associated with various issues. For example, [issue 36](https://github.com/utra-robosoccer/soccer-embedded/issues/36) contains important details about the latest design iteration we are working on, and [issue 61](https://github.com/utra-robosoccer/soccer-embedded/issues/61) contains a plan for how to structure our development activities. Some _very_ high-level [[requirements|Requirements]] and [[use cases|Use Cases]] have also been documented. We are also trying to maintain [[high-level design diagrams|High level Design Diagrams]] on an on-going basis using draw.io, but we do not always keep these updated (the most recent diagrams can be found in soccer-embedded/Diagrams/).
 
+# Tutorials
+We have several tutorials to help with onboarding. These go over things as simple as toggling a LED on a STM32 microcontroller, to writing multithreaded PC communication programs that use circular DMA buffering. Many other tutorials are planned including embedded Ethernet.
+
 # Other
 The embedded software is constantly in communication with PC-side software on the "brain" computer which runs the control and AI algorithms. This PC-side software is maintained as a submodule. Some quick notes on using submodules can be found on the [[submodules|Submodules]] page.
