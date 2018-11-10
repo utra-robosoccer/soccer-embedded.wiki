@@ -180,10 +180,14 @@ void StartTxTask(void const * argument){
 
 **Note**: `osKernelSysTickMicroSec` is a macro which converts time in microseconds to OS ticks, which is what `osDelayUntil` takes in. This is good to use because it means the system will behave the same if for some reason the tick rate is changed
 
-## Rx
-We recall from the previous tutorial that circular RX DMA is a solution to the communication problem that keeps us continuously subscribed to the transmitter sending us information. As we saw with TX above, since we set the RX thread to have the highest priority, we must periodically block it so other threads can run. Given our baud rate, our buffer size needs to be at least BAUD_RATE/(10*1000) bytes so that nothing gets overwritten if we check every millisecond. Using this formula, we can see that for a baud rate of 230400 and checks occurring every ms, a buffer of 32 bytes would be sufficient.
+**Note**: we call `HAL_UART_AbortTransmit` if the `HAL_UART_Transmit_DMA` call fails to recover from whatever erroneous state the hardware entered. This abort function will clear error flags in the hardware, and allow things to continue smoothly as before. We will see something similar on the receiver side
 
-The idea is shown in code below; for now we take `copyCircBuffToFlatBuff` and `parse` as givens. The idea here is that we asynchronously read bytes from the UART line into the raw buffer using DMA, then periodically copy the contents to a _processing buffer_, which is then parsed to extract command information to distribute to the rest of the system. One reason for using 2 buffers is that the DMA could potentially start overwriting the contents of the buffer while we were processing it if we only used one.
+## Rx
+We recall from the previous tutorial that circular RX DMA is a solution to the communication problem that keeps us continuously subscribed to the transmitter sending us information. As we saw with TX above, since we set the RX thread to have the highest priority, we must periodically block it so other threads can run. During the time it is blocked, bytes will be written into the buffer by the DMA hardware, so we need to be careful we don't block for too long otherwise the buffer contents could start being overwritten.
+
+Given our baud rate, our buffer size needs to be at least BAUD_RATE/(10*1000) bytes so that nothing gets overwritten if we check every millisecond. Using this formula, we can see that for a baud rate of 230400 and checks occurring every ms, a buffer of 32 bytes would be sufficient.
+
+This idea is shown in code below; for now we take `copyCircBuffToFlatBuff` and `parse` as givens. The idea here is that we asynchronously read bytes from the UART line into the raw buffer using DMA, then periodically copy the contents to a _processing buffer_, which is then parsed to extract command information to distribute to the rest of the system. One reason for using 2 buffers is that the DMA could potentially start overwriting the contents of the buffer while we were processing it if we only used one.
 
 ```C
 typedef struct{
@@ -319,7 +323,7 @@ void parse(uint8_t* bytes, uint8_t numBytes){
 We have now figured out how to reliably receive data and process it to extract commands. The last step on our journey is figuring out how to send data safely between tasks, in our case, to change the state of the LED.
 
 # Sharing Data Between Threads
-Anytime shared data is accessed from multiple execution contexts (such as in a multithreaded program), there is the potential for a race condition. This often happens due to the inability of a CPU to make certain actions atomic (e.g. i++ in C may translate to 3 assembly instructions (read, modify, write)), and we can often solve this by enforcing _mutual exclusion_ for critical areas of code. By mutual exclusion, we mean only 1 thread can run that code at any given time.
+Anytime shared data is accessed from multiple execution contexts (such as in a multithreaded program), there is the potential for a race condition. This often happens due to the inability of a CPU to make certain actions atomic—for example, i++ in C typically translates to 3 assembly instructions (read, modify, write). We can often solve these race conditions by enforcing _mutual exclusion_ for critical sections of code. By mutual exclusion, we mean only 1 thread can run that code at any given time.
 
 There is much to be said about inter-task communication, but suffice to say that we will use mechanisms provided by the OS to transfer data between threads. For this tutorial, we will use OS-managed queues to send messages between tasks (in our case, sending a 1 or a 0 to the LED task). The OS is able to guarantee that actions with the queues are mutually exclusive, which makes them perfect for intertask communication. We can create queues through Cube from the FreeRTOS Tasks and Queues tab. Let us create a new queue then generate the code.
 
@@ -362,4 +366,348 @@ void StartLedTask(void const * argument)
 }
 ```
 
+# Concluding Remarks
 We have now seen how to create a microcontroller program on top of FreeRTOS which predictably, robustly, and efficiently sends and receives data via a PC link and forwards received command data to an application.
+
+<details><summary>Click here to see the final freertos.c code listing</summary>
+<p>
+
+
+```C
+/* USER CODE BEGIN Header */
+/**
+  ******************************************************************************
+  * File Name          : freertos.c
+  * Description        : Code for freertos applications
+  ******************************************************************************
+  * This notice applies to any and all portions of this file
+  * that are not between comment pairs USER CODE BEGIN and
+  * USER CODE END. Other portions of this file, whether 
+  * inserted by the user or by software development tools
+  * are owned by their respective copyright owners.
+  *
+  * Copyright (c) 2018 STMicroelectronics International N.V. 
+  * All rights reserved.
+  *
+  * Redistribution and use in source and binary forms, with or without 
+  * modification, are permitted, provided that the following conditions are met:
+  *
+  * 1. Redistribution of source code must retain the above copyright notice, 
+  *    this list of conditions and the following disclaimer.
+  * 2. Redistributions in binary form must reproduce the above copyright notice,
+  *    this list of conditions and the following disclaimer in the documentation
+  *    and/or other materials provided with the distribution.
+  * 3. Neither the name of STMicroelectronics nor the names of other 
+  *    contributors to this software may be used to endorse or promote products 
+  *    derived from this software without specific written permission.
+  * 4. This software, including modifications and/or derivative works of this 
+  *    software, must execute solely and exclusively on microcontroller or
+  *    microprocessor devices manufactured by or for STMicroelectronics.
+  * 5. Redistribution and use of this software other than as permitted under 
+  *    this license is void and will automatically terminate your rights under 
+  *    this license. 
+  *
+  * THIS SOFTWARE IS PROVIDED BY STMICROELECTRONICS AND CONTRIBUTORS "AS IS" 
+  * AND ANY EXPRESS, IMPLIED OR STATUTORY WARRANTIES, INCLUDING, BUT NOT 
+  * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A 
+  * PARTICULAR PURPOSE AND NON-INFRINGEMENT OF THIRD PARTY INTELLECTUAL PROPERTY
+  * RIGHTS ARE DISCLAIMED TO THE FULLEST EXTENT PERMITTED BY LAW. IN NO EVENT 
+  * SHALL STMICROELECTRONICS OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+  * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+  * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, 
+  * OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF 
+  * LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING 
+  * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
+  * EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+  *
+  ******************************************************************************
+  */
+/* USER CODE END Header */
+
+/* Includes ------------------------------------------------------------------*/
+#include "FreeRTOS.h"
+#include "task.h"
+#include "main.h"
+#include "cmsis_os.h"
+
+/* Private includes ----------------------------------------------------------*/
+/* USER CODE BEGIN Includes */     
+#include "usart.h"
+/* USER CODE END Includes */
+
+/* Private typedef -----------------------------------------------------------*/
+/* USER CODE BEGIN PTD */
+
+/* USER CODE END PTD */
+
+/* Private define ------------------------------------------------------------*/
+/* USER CODE BEGIN PD */
+
+/* USER CODE END PD */
+
+/* Private macro -------------------------------------------------------------*/
+/* USER CODE BEGIN PM */
+
+/* USER CODE END PM */
+
+/* Private variables ---------------------------------------------------------*/
+/* USER CODE BEGIN Variables */
+
+/* USER CODE END Variables */
+osThreadId LedHandle;
+uint32_t LedBuffer[ 128 ];
+osStaticThreadDef_t LedControlBlock;
+osThreadId RxHandle;
+uint32_t RxBuffer[ 128 ];
+osStaticThreadDef_t RxControlBlock;
+osThreadId TxHandle;
+uint32_t TxBuffer[ 128 ];
+osStaticThreadDef_t TxControlBlock;
+osMessageQId cmdQHandle;
+uint8_t cmdQBuffer[ 1 * sizeof( uint32_t ) ];
+osStaticMessageQDef_t cmdQControlBlock;
+
+/* Private function prototypes -----------------------------------------------*/
+/* USER CODE BEGIN FunctionPrototypes */
+   
+/* USER CODE END FunctionPrototypes */
+
+void StartLedTask(void const * argument);
+extern void StartRxTask(void const * argument);
+extern void StartTxTask(void const * argument);
+
+void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
+
+/* GetIdleTaskMemory prototype (linked to static allocation support) */
+void vApplicationGetIdleTaskMemory( StaticTask_t **ppxIdleTaskTCBBuffer, StackType_t **ppxIdleTaskStackBuffer, uint32_t *pulIdleTaskStackSize );
+
+/* USER CODE BEGIN GET_IDLE_TASK_MEMORY */
+static StaticTask_t xIdleTaskTCBBuffer;
+static StackType_t xIdleStack[configMINIMAL_STACK_SIZE];
+  
+void vApplicationGetIdleTaskMemory( StaticTask_t **ppxIdleTaskTCBBuffer, StackType_t **ppxIdleTaskStackBuffer, uint32_t *pulIdleTaskStackSize )
+{
+  *ppxIdleTaskTCBBuffer = &xIdleTaskTCBBuffer;
+  *ppxIdleTaskStackBuffer = &xIdleStack[0];
+  *pulIdleTaskStackSize = configMINIMAL_STACK_SIZE;
+  /* place for user code */
+}                   
+/* USER CODE END GET_IDLE_TASK_MEMORY */
+
+/**
+  * @brief  FreeRTOS initialization
+  * @param  None
+  * @retval None
+  */
+void MX_FREERTOS_Init(void) {
+  /* USER CODE BEGIN Init */
+       
+  /* USER CODE END Init */
+
+  /* USER CODE BEGIN RTOS_MUTEX */
+  /* add mutexes, ... */
+  /* USER CODE END RTOS_MUTEX */
+
+  /* USER CODE BEGIN RTOS_SEMAPHORES */
+  /* add semaphores, ... */
+  /* USER CODE END RTOS_SEMAPHORES */
+
+  /* USER CODE BEGIN RTOS_TIMERS */
+  /* start timers, add new ones, ... */
+  /* USER CODE END RTOS_TIMERS */
+
+  /* Create the thread(s) */
+  /* definition and creation of Led */
+  osThreadStaticDef(Led, StartLedTask, osPriorityNormal, 0, 128, LedBuffer, &LedControlBlock);
+  LedHandle = osThreadCreate(osThread(Led), NULL);
+
+  /* definition and creation of Rx */
+  osThreadStaticDef(Rx, StartRxTask, osPriorityRealtime, 0, 128, RxBuffer, &RxControlBlock);
+  RxHandle = osThreadCreate(osThread(Rx), NULL);
+
+  /* definition and creation of Tx */
+  osThreadStaticDef(Tx, StartTxTask, osPriorityHigh, 0, 128, TxBuffer, &TxControlBlock);
+  TxHandle = osThreadCreate(osThread(Tx), NULL);
+
+  /* USER CODE BEGIN RTOS_THREADS */
+  /* add threads, ... */
+  /* USER CODE END RTOS_THREADS */
+
+  /* Create the queue(s) */
+  /* definition and creation of cmdQ */
+  osMessageQStaticDef(cmdQ, 1, uint32_t, cmdQBuffer, &cmdQControlBlock);
+  cmdQHandle = osMessageCreate(osMessageQ(cmdQ), NULL);
+
+  /* USER CODE BEGIN RTOS_QUEUES */
+  /* add queues, ... */
+  /* USER CODE END RTOS_QUEUES */
+}
+
+/* USER CODE BEGIN Header_StartLedTask */
+/**
+  * @brief  Function implementing the Led thread.
+  * @param  argument: Not used 
+  * @retval None
+  */
+/* USER CODE END Header_StartLedTask */
+void StartLedTask(void const * argument)
+{
+
+  /* USER CODE BEGIN StartLedTask */
+    osEvent e;
+    for(;;)
+    {
+        do{
+            e = osMessageGet(cmdQHandle, osWaitForever);
+        }while(e.status != osEventMessage);
+
+        HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, (GPIO_PinState)e.value.v);
+    }
+  /* USER CODE END StartLedTask */
+}
+
+/* Private application code --------------------------------------------------*/
+/* USER CODE BEGIN Application */
+typedef struct{
+    const uint8_t size;
+    uint8_t iHead;
+    uint8_t iTail;
+    uint8_t* pBuff;
+}CircBuff_t;
+
+uint8_t copyCircBuffToFlatBuff(
+    CircBuff_t* src,
+    uint8_t* dest
+)
+{
+    const uint8_t BUFF_SIZE = src->size;
+    const uint8_t* BUFF_PTR = src->pBuff;
+    const uint8_t HEAD_IDX = src->iHead;
+    uint8_t tailIdx = src->iTail;
+    uint8_t* destPtr = dest;
+
+    uint8_t numReceived;
+    if(HEAD_IDX > tailIdx){
+        numReceived = HEAD_IDX - tailIdx;
+    }
+    else{
+        numReceived = BUFF_SIZE - tailIdx;
+        numReceived += HEAD_IDX;
+    }
+
+    while(tailIdx != HEAD_IDX){
+        *destPtr = BUFF_PTR[tailIdx];
+
+        ++destPtr;
+        ++tailIdx;
+
+        if(tailIdx == BUFF_SIZE){
+            tailIdx = 0;
+        }
+    }
+
+    src->iTail = tailIdx;
+    return numReceived;
+}
+
+void parse(uint8_t* bytes, uint8_t numBytes){
+    static enum {RST, O, ON, OFF_1, OFF_2} state;
+    for(uint8_t i = 0; i < numBytes; ++i){
+        switch(bytes[i]){
+            case 'O':
+                state = O;
+                break;
+            case 'N':
+                if(state == O){
+                    state = ON;
+                }
+                else{
+                    state = RST;
+                }
+                break;
+            case 'F':
+                if(state == O){
+                    state = OFF_1;
+                }
+                else if(state == OFF_1){
+                    state = OFF_2;
+                }
+                else{
+                    state = RST;
+                }
+                break;
+            default:
+                state = RST;
+                break;
+        }
+
+        switch(state){
+            case ON:
+                // Send command to LED task to turn it ON
+                osMessagePut(cmdQHandle, 1, 0);
+                break;
+            case OFF_2:
+                // Send command to LED task to turn it OFF
+                osMessagePut(cmdQHandle, 0, 0);
+                break;
+            default:
+                break;
+        }
+    }
+}
+
+#define RX_BUFF_SIZE 32
+void StartRxTask(void const * argument){
+    const uint32_t RX_CYCLE_TIME = osKernelSysTickMicroSec(1000);
+    uint32_t xLastWakeTime = osKernelSysTick();
+    uint8_t raw[RX_BUFF_SIZE];
+    uint8_t processingBuff[RX_BUFF_SIZE];
+    CircBuff_t circBuff = {RX_BUFF_SIZE, 0, 0, raw};
+
+    HAL_UART_Receive_DMA(&huart2, circBuff.pBuff, circBuff.size);
+    for(;;){
+        // Need to block the Rx task since it is the highest priority. If we do
+        // not do this, the Rx task will execute forever and nothing else will
+        osDelayUntil(&xLastWakeTime, RX_CYCLE_TIME);
+
+        circBuff.iHead = circBuff.size - huart2.hdmarx->Instance->CNDTR;
+        if(circBuff.iHead != circBuff.iTail){
+            // Copy contents from raw circular buffer to non-circular
+            // processing buffer (whose contents start at index 0)
+            uint8_t numBytesReceived = copyCircBuffToFlatBuff(
+                &circBuff,
+                processingBuff
+            );
+
+            parse(processingBuff, numBytesReceived);
+        }
+
+        if(huart2.RxState == HAL_UART_STATE_ERROR){
+            HAL_UART_AbortReceive_IT(&huart2);
+            HAL_UART_Receive_DMA(&huart2, circBuff.pBuff, circBuff.size);
+        }
+    }
+}
+
+void StartTxTask(void const * argument){
+    const char msg[] = "Hello world!";
+    const uint32_t TX_CYCLE_TIME = osKernelSysTickMicroSec(500000);
+    uint32_t xLastWakeTime = osKernelSysTick();
+
+    for(;;){
+        // Wait for the next cycle
+        osDelayUntil(&xLastWakeTime, TX_CYCLE_TIME);
+
+        if(HAL_UART_Transmit_DMA(&huart2, (uint8_t*)msg, sizeof(msg)) != HAL_OK){
+            HAL_UART_AbortTransmit_IT(&huart2);
+            HAL_UART_Transmit_DMA(&huart2, (uint8_t*)msg, sizeof(msg));
+        }
+    }
+}
+/* USER CODE END Application */
+
+/************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
+```
+
+</p>
+</details>
