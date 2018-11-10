@@ -166,7 +166,10 @@ void StartTxTask(void const * argument){
         // Wait for the next cycle
         osDelayUntil(&xLastWakeTime, TX_CYCLE_TIME);
 
-        HAL_UART_Transmit_DMA(&huart2, (uint8_t*)msg, sizeof(msg));
+        if(HAL_UART_Transmit_DMA(&huart2, (uint8_t*)msg, sizeof(msg)) != HAL_OK){
+            HAL_UART_AbortTransmit_IT(&huart2);
+            HAL_UART_Transmit_DMA(&huart2, (uint8_t*)msg, sizeof(msg));
+        }
     }
 }
 ```
@@ -210,6 +213,11 @@ void StartRxTask(void const * argument){
             );
 
             parse(processingBuff, numBytesReceived);
+        }
+
+        if(huart2.RxState == HAL_UART_STATE_ERROR){
+            HAL_UART_AbortReceive_IT(&huart2);
+            HAL_UART_Receive_DMA(&huart2, circBuff.pBuff, circBuff.size);
         }
     }
 }
@@ -307,4 +315,47 @@ void parse(uint8_t* bytes, uint8_t numBytes){
 We have now figured out how to reliably receive data and process it to extract commands. The last step on our journey is figuring out how to send data safely between tasks, in our case, to change the state of the LED.
 
 # Sharing Data Between Threads
-TODO
+Anytime shared data is accessed from multiple execution contexts (such as in a multithreaded program), there is the potential for a race condition. This often happens due to the inability of a CPU to make certain actions atomic (e.g. i++ in C may translate to 3 assembly instructions (read, modify, write)), and we can often solve this by enforcing _mutual exclusion_ for critical areas of code. By mutual exclusion, we mean only 1 thread can run that code at any given time.
+
+There is much to be said about inter-task communication, but suffice to say that we will use mechanisms provided by the OS to transfer data between threads. For this tutorial, we will use OS-managed queues to send messages between tasks (in our case, sending a 1 or a 0 to the LED task). The OS is able to guarantee that actions with the queues are mutually exclusive, which makes them perfect for intertask communication. We can create queues through Cube from the FreeRTOS Tasks and Queues tab:
+
+**TODO: Insert picture**
+
+CMSIS provides the `osMessagePut` API to enqueue data, and the `osMessageGet` API to dequeue data. Note that for both of these, the last parameter is the number of milliseconds to wait on the action (sending or receiving). We can send the 1 or 0 signal into the queue by modifying the last switch statement in the `parse` function as follows:
+
+```C
+switch(state){
+    case ON:
+        // Send command to LED task to turn it ON
+        osMessagePut(cmdQHandle, 1, 0);
+        break;
+    case OFF_2:
+        // Send command to LED task to turn it OFF
+        osMessagePut(cmdQHandle, 0, 0);
+        break;
+    default:
+        break;
+}
+```
+
+Heading over to the LED task now, we simply have to make it block on the queue until data is received, and then set the LED state according to the value of the data:
+
+```C
+void StartLedTask(void const * argument)
+{
+
+  /* USER CODE BEGIN StartLedTask */
+    osEvent e;
+    for(;;)
+    {
+        do{
+            e = osMessageGet(cmdQHandle, osWaitForever);
+        }while(e.status != osEventMessage);
+
+        HAL_GPIO_WritePin(LD3_GPIO_Port, LD3_Pin, (GPIO_PinState)e.value.v);
+    }
+  /* USER CODE END StartLedTask */
+}
+```
+
+We have now seen how to create a microcontroller program on top of FreeRTOS which predictably, robustly, and efficiently sends and receives data via a PC link and forwards received command data to an application.
