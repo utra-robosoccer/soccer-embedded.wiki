@@ -10,7 +10,7 @@ RTOSes also come with their own sets of challenges. For example, setting task pr
 # FreeRTOS Configuration (Cube)
 In the Configuration tab in Cube, place a check in the box under "FREERTOS" to enable it. This will create a new clickable box for FreeRTOS in the Middlewares panel in the middle of the window.
 
-**TODO: Insert image**
+![FreeRTOS Panel](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/wiki/stm32/Getting-Started-with-FreeRTOS/1-FreeRTOS-enable.jpg)
 
 Upon opening this window we are greeted with the main configuration parameters for the operating system. A few worth pointing out are:
 - **USE_PREEMPTION**: if disabled, tasks will run until they block or yield (cooperative scheduling). If enabled, the scheduler will run the highest-priority task that is available until it yields. We will use *preemptive*
@@ -19,25 +19,29 @@ Upon opening this window we are greeted with the main configuration parameters f
 
 **Note**: Many embedded systems strictly use static allocation schemes, and we will do the same. The main reason is that dynamic allocation is an non-deterministic action, i.e. it can fail. It is difficult to handle such failures gracefully, and even worse, such failures many not appear for hours, weeks, or even years if they are related to heap fragmentation.
 
-**TODO: Insert image**
+![Config Parameters](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/wiki/stm32/Getting-Started-with-FreeRTOS/2-FreeRTOS-config.jpg)
 
-The next tab, Include parameters, allows us to enable/disable certain FreeRTOS functions (another compile-time thing). One that has good utility is `vTaskDelayUntil`.
+The next tab, Include parameters, allows us to enable/disable certain FreeRTOS functions (another compile-time thing). One that has good utility is `vTaskDelayUntil`. **Let us enable it**.
+
+![vTaskDelayUntil](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/wiki/stm32/Getting-Started-with-FreeRTOS/3-FreeRTOS-includes.jpg)
 
 Heading over to the Tasks and Queues tab, we can see that we're able to create new tasks to run on the RTOS directly through Cube. This can also be done in code, but for now we'll stick with Cube. Some main task parameters are:
 - Task Name: the identifier for the task. Useful when referring to tasks in design documents
 - Priority: how important the task is relative to others. This is a _very_ important parameter as it directly impacts when the task will get run
 - Stack Size: the amount of memory to allocate for this task. Local variables and function calls will use the stack, so make sure this is sized appropriately for the application. Failing to do so will result in a stack overflow which is a critical system fault
 
+![Task creation parameters](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/wiki/stm32/Getting-Started-with-FreeRTOS/4-FreeRTOS-tasks.jpg)
+
 Let us create 3 tasks as follows:
 - LED: Will service the LED state
 - Rx: Will receive commands from a PC
 - Tx: Will send data to a PC
 
-**TODO: pic**
+![The 3 tasks](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/wiki/stm32/Getting-Started-with-FreeRTOS/5-Tasks.jpg)
 
 As the last step before generating code, we need to change the HAL timebase source to be something other than SysTick. We will choose TIM1 for convenience, then generate code.
 
-**TODO: pic**
+![Timebase](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/wiki/stm32/Getting-Started-with-FreeRTOS/6-Timebase-source.jpg)
 
 # Which Files Do I Write My Code in Now?
 When we open up `main.c` now, we will see a call to `MX_FREERTOS_Init` and `osKernelStart`. After calling this latter function, things completely change as all code execution is now managed by the operating system. This means that the while loop in main.c will never be executed.
@@ -133,7 +137,7 @@ void StartTxTask(void const * argument){
 For the purposes of this tutorial, we will do all the coding inside these functions in `freertos.c`. However, real projects should use several files for better organization (one of the reasons we chose the "external" task code generation option in Cube is so that we could easily implement the threads in other files).
 
 # Quick Note on APIs
-Cortex Microcontroller Software Interface Standard (CMSIS) is a set standardized APIs for various types of embedded software. CMSIS-RTOS is the set of RTOS APIs, and one of the files Cube provides is the FreeRTOS implementation of these APIs. These can be accessed transparently through `cmsis_os.h`. It is suggested that these standardized CMSIS-RTOS APIs are used to improve code portability. For details, please see http://arm-software.github.io/CMSIS_5/RTOS2/html/genRTOS2IF.html
+Cortex Microcontroller Software Interface Standard (CMSIS) is a set of standardized APIs for various types of embedded software. CMSIS-RTOS is the set of RTOS APIs, and one of the files Cube provides is the FreeRTOS implementation of these APIs. These can be accessed transparently through `cmsis_os.h`. It is suggested that these standardized CMSIS-RTOS APIs are used to improve code portability. For details, please see http://arm-software.github.io/CMSIS_5/RTOS2/html/genRTOS2IF.html
 
 # PC Communication
 Let us first include the usart header file.
@@ -317,9 +321,9 @@ We have now figured out how to reliably receive data and process it to extract c
 # Sharing Data Between Threads
 Anytime shared data is accessed from multiple execution contexts (such as in a multithreaded program), there is the potential for a race condition. This often happens due to the inability of a CPU to make certain actions atomic (e.g. i++ in C may translate to 3 assembly instructions (read, modify, write)), and we can often solve this by enforcing _mutual exclusion_ for critical areas of code. By mutual exclusion, we mean only 1 thread can run that code at any given time.
 
-There is much to be said about inter-task communication, but suffice to say that we will use mechanisms provided by the OS to transfer data between threads. For this tutorial, we will use OS-managed queues to send messages between tasks (in our case, sending a 1 or a 0 to the LED task). The OS is able to guarantee that actions with the queues are mutually exclusive, which makes them perfect for intertask communication. We can create queues through Cube from the FreeRTOS Tasks and Queues tab:
+There is much to be said about inter-task communication, but suffice to say that we will use mechanisms provided by the OS to transfer data between threads. For this tutorial, we will use OS-managed queues to send messages between tasks (in our case, sending a 1 or a 0 to the LED task). The OS is able to guarantee that actions with the queues are mutually exclusive, which makes them perfect for intertask communication. We can create queues through Cube from the FreeRTOS Tasks and Queues tab. Let us create a new queue then generate the code.
 
-**TODO: Insert picture**
+![Queue creation in Cube](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/wiki/stm32/Getting-Started-with-FreeRTOS/7-cmdQ.jpg)
 
 CMSIS provides the `osMessagePut` API to enqueue data, and the `osMessageGet` API to dequeue data. Note that for both of these, the last parameter is the number of milliseconds to wait on the action (sending or receiving). We can send the 1 or 0 signal into the queue by modifying the last switch statement in the `parse` function as follows:
 
