@@ -163,7 +163,7 @@ void StartTxTask(void const * argument){
     uint32_t xLastWakeTime = osKernelSysTick();
 
     for(;;){
-        // Wait for the next cycle.
+        // Wait for the next cycle
         osDelayUntil(&xLastWakeTime, TX_CYCLE_TIME);
 
         HAL_UART_Transmit_DMA(&huart2, (uint8_t*)msg, sizeof(msg));
@@ -174,16 +174,16 @@ void StartTxTask(void const * argument){
 **Note**: `osKernelSysTickMicroSec` is a macro which converts time in microseconds to OS ticks, which is what `osDelayUntil` takes in. This is good to use because it means the system will behave the same if for some reason the tick rate is changed
 
 ## Rx
-We recall from the previous tutorial that circular RX DMA is a solution to the communication problem that keeps us continuously subscribed to the transmitter sending us information. As we saw with TX above, since we set the RX thread to have the highest priority, we must periodically block it so other threads can run. Given our baud rate, our buffer size needs to be at least 1/(((1/BAUD_RATE)*10) * 1000) so that we don't miss any bytes if we check every millisecond. Using this formula, we can see that for a baud rate of 230400, a buffer of 32 bytes would be perfectly sufficient if we checked every millisecond.
+We recall from the previous tutorial that circular RX DMA is a solution to the communication problem that keeps us continuously subscribed to the transmitter sending us information. As we saw with TX above, since we set the RX thread to have the highest priority, we must periodically block it so other threads can run. Given our baud rate, our buffer size needs to be at least BAUD_RATE/(10*1000) bytes so that nothing gets overwritten if we check every millisecond. Using this formula, we can see that for a baud rate of 230400 and checks occurring every ms, a buffer of 32 bytes would be sufficient.
 
-The idea is shown in code below; for now we take `copyCircBuffToFlatBuff` and `parse` as givens. The idea here is that we asynchronously read bytes from the UART line into the raw buffer using DMA, then periodically copy the contents to a _processing buffer_, which is then parsed to extract command information. The reason we need 2 buffers is that the DMA is could potentially start overwriting the contents of the buffer while we were processing it if we only used one. We could also just increase the size of the buffer until this could no longer happen, but it is more clear to keep them separate.
+The idea is shown in code below; for now we take `copyCircBuffToFlatBuff` and `parse` as givens. The idea here is that we asynchronously read bytes from the UART line into the raw buffer using DMA, then periodically copy the contents to a _processing buffer_, which is then parsed to extract command information to distribute to the rest of the system. One reason for using 2 buffers is that the DMA could potentially start overwriting the contents of the buffer while we were processing it if we only used one.
 
 ```C
 typedef struct{
     const uint8_t size;
-    uint8_t ihead;
-    uint8_t itail;
-    uint8_t* buff;
+    uint8_t iHead;
+    uint8_t iTail;
+    uint8_t* pBuff;
 }CircBuff_t;
 
 #define RX_BUFF_SIZE 32
@@ -194,14 +194,14 @@ void StartRxTask(void const * argument){
     uint8_t processingBuff[RX_BUFF_SIZE];
     CircBuff_t circBuff = {RX_BUFF_SIZE, 0, 0, raw};
 
-    HAL_UART_Receive_DMA(&huart2, circBuff.buff, circBuff.size);
+    HAL_UART_Receive_DMA(&huart2, circBuff.pBuff, circBuff.size);
     for(;;){
         // Need to block the Rx task since it is the highest priority. If we do
         // not do this, the Rx task will execute forever and nothing else will
         osDelayUntil(&xLastWakeTime, RX_CYCLE_TIME);
-        
-        circBuff.ihead = circBuff.size - huart2.hdmarx->Instance->CNDTR;
-        if(circBuff.ihead != circBuff.itail){
+
+        circBuff.iHead = circBuff.size - huart2.hdmarx->Instance->CNDTR;
+        if(circBuff.iHead != circBuff.iTail){
             // Copy contents from raw circular buffer to non-circular
             // processing buffer (whose contents start at index 0)
             uint8_t numBytesReceived = copyCircBuffToFlatBuff(
@@ -215,7 +215,7 @@ void StartRxTask(void const * argument){
 }
 ```
 
-TODO: Explain the function below, then start talking about parsing. Finish up by talking about the challenge of intertask communication, then show a solution via queues (or cmsis messages maybe?!?!?) in the last section
+Now we understand what this Rx task is doing at a high level, so we can take a look at the `copyCircBuffToFlatBuff` and `parse` functions. As a quick recap, `copyCircBuffToFlatBuff` reads bytes out of a circular buffer and places them into a linear array, starting at element 0. It then returns the number of elements copied/received.
 
 ```C
 uint8_t copyCircBuffToFlatBuff(
@@ -224,9 +224,9 @@ uint8_t copyCircBuffToFlatBuff(
 )
 {
     const uint8_t BUFF_SIZE = src->size;
-    const uint8_t* BUFF_PTR = src->buff;
-    const uint8_t HEAD_IDX = src->ihead;
-    uint8_t tailIdx = src->itail;
+    const uint8_t* BUFF_PTR = src->pBuff;
+    const uint8_t HEAD_IDX = src->iHead;
+    uint8_t tailIdx = src->iTail;
     uint8_t* destPtr = dest;
 
     uint8_t numReceived;
@@ -249,10 +249,62 @@ uint8_t copyCircBuffToFlatBuff(
         }
     }
 
-    src->itail = tailIdx;
+    src->iTail = tailIdx;
     return numReceived;
 }
 ```
+
+The parse function interprets the raw bytes according to some communication protocol (which we will invent)—to state the obvious, the bytes could mean anything without this. In order to be able to use this program with a serial monitor, we will keep the communication protocol very high-level: simply sending "ON" or "OFF" to set the LED state. In a real protocol, we might want to use more efficient command codes, provide checks for data integrity, and add special words to delimit the start and end of a command frame.
+
+The high-level idea for the `parse` function's implementation is to use a state machine to process the strings we receive. We have three different symbols that are permitted: O, N, F. The state machine can be used to process the received _sequence_ of symbols to see if there exists a valid string ("ON", or "OFF"). If the state machine enters a state indicating a valid string was received, we can respond to it accordingly. Getting to the programming specifics, we can use a static variable inside the `parse` function, as this will cause the variable `state` to retain its value between function calls. This is what we want, since we may only receive part of the command during one cycle of the Rx thread. **Note**: we have to be careful that _only_ the Rx thread uses this `parse` function, since functions using static variables are not thread-safe (an alternative is to have the caller manage the state variable and modify the `parse` function to take it as an argument).
+
+```C
+void parse(uint8_t* bytes, uint8_t numBytes){
+    static enum {RST, O, ON, OFF_1, OFF_2} state;
+    for(uint8_t i = 0; i < numBytes; ++i){
+        switch(bytes[i]){
+            case 'O':
+                state = O;
+                break;
+            case 'N':
+                if(state == O){
+                    state = ON;
+                }
+                else{
+                    state = RST;
+                }
+                break;
+            case 'F':
+                if(state == O){
+                    state = OFF_1;
+                }
+                else if(state == OFF_1){
+                    state = OFF_2;
+                }
+                else{
+                    state = RST;
+                }
+                break;
+            default:
+                state = RST;
+                break;
+        }
+
+        switch(state){
+            case ON:
+                // Send command to LED task to turn it ON
+                break;
+            case OFF_2:
+                // Send command to LED task to turn it OFF
+                break;
+            default:
+                break;
+        }
+    }
+}
+```
+
+We have now figured out how to reliably receive data and process it to extract commands. The last step on our journey is figuring out how to send data safely between tasks, in our case, to change the state of the LED.
 
 # Sharing Data Between Threads
 TODO
