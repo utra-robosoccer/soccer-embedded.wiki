@@ -66,7 +66,7 @@ Rough checklist:
 
 Finally, merge the PR corresponding to the tests you ran if they were successful.
 
-# I/O-only Runtime Test
+# Board-only Runtime Test
 
 If access to the physical Robot, including Motors and any sensors not present on the development board, are not available, you can still verify your changes by sending input/output through the debugger USB connection. This verifies that the program, when loaded on the board, still communicates with the PC, and that FreeRTOS tasks are running as expected (i.e. not deadlocking). This requires access to the F4 or F7 board, a debugger for it, and a USB cable to connect the debugger.
 
