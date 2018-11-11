@@ -72,4 +72,4 @@ If access to the physical Robot, including Motors and any sensors not present on
 
 To prepare the code, any references to `huart5` must be replaced with references to the default debugger UART: `huart2` (for the F4 board) or `huart3` (for the F7 board). Do this vice-versa, so the two UART handles are effectively swapped. 3 files need to be edited: `Common/app/freertos.cpp`, `Src/usart.c`, `Common/app/PeripheralInstances.cpp`. Now, the debugger UART is used where the PC UART used to be.
 
-Note that a full runtime test with all the equipment should be done before merging - this serves as a way to quickly verify that the critical program functionality is working.
+Note that a full runtime test with all the equipment connected should be done before merging. The board-only runtime test serves only as a way to quickly verify that the critical program functionality is working.
