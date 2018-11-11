@@ -68,7 +68,7 @@ Finally, merge the PR corresponding to the tests you ran if they were successful
 
 # Board-only Runtime Test
 
-If access to the physical Robot, including Motors and any sensors not present on the development board, are not available, you can still verify your changes by sending input/output through the debugger USB connection. This verifies that the program, when loaded on the board, still communicates with the PC, and that FreeRTOS tasks are running as expected (i.e. not deadlocking). This requires access to the F4 or F7 board, a debugger for it, and a USB cable to connect the debugger.
+If access to the physical Robot, including Motors and any sensors not present on the development board, are not available, you can still verify your changes by sending input/output through the debugger USB connection. This verifies that the program, when loaded on the board, still communicates with the PC, and that FreeRTOS tasks are running as expected (i.e. not deadlocking). This requires access to the F4 or F7 board, a debugger for it, and a USB cable to connect the debugger to the PC.
 
 To prepare the code, any references to `huart5` must be replaced with references to the default debugger UART: `huart2` (for the F4 board) or `huart3` (for the F7 board). Do this vice-versa, so the two UART handles are effectively swapped. 3 files need to be edited: `Common/app/freertos.cpp`, `Src/usart.c`, `Common/app/PeripheralInstances.cpp`. Now, the debugger UART is used where the PC UART used to be.
 
