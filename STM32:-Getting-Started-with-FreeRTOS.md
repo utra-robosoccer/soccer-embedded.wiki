@@ -13,7 +13,7 @@ In the Configuration tab in Cube, place a check in the box under "FREERTOS" to e
 ![FreeRTOS Panel](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/wiki/stm32/Getting-Started-with-FreeRTOS/1-FreeRTOS-enable.jpg)
 
 Upon opening this window we are greeted with the main configuration parameters for the operating system. A few worth pointing out are:
-- **USE_PREEMPTION**: if disabled, tasks will run until they block or yield (cooperative scheduling). If enabled, the scheduler will run the highest-priority task that is available until it yields. We will use *preemptive*
+- **USE_PREEMPTION**: if disabled, tasks will run until they block or yield (cooperative scheduling). If enabled, the scheduler will run the highest-priority task that is in the ready state (not blocked). We will use *preemptive*
 - **TICK_RATE_HZ**: the number of times per second the system traps into the OS to run the scheduler, service software timers, etc.
 - **Memory Allocation**: determines whether your system uses the heap, and consequently which FreeRTOS APIs are compiled (static, dynamic, or both). We will use *static*
 
