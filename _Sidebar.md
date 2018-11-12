@@ -4,7 +4,6 @@
 * Design
   * [Requirements](https://github.com/utra-robosoccer/soccer-embedded/wiki/Requirements)
   * [Use Cases](https://github.com/utra-robosoccer/soccer-embedded/wiki/Use-Cases)
-  * [High-Level Diagrams](https://github.com/utra-robosoccer/soccer-embedded/wiki/High-level-Design-Diagrams)
 * Testing
   * [Setting up GTest and GMock](https://github.com/utra-robosoccer/soccer-embedded/wiki/Setting-Up-Google-Test-(gtest)-and-Google-Mock-(gmock))
   * [Hardware Mocking](https://github.com/utra-robosoccer/soccer-embedded/wiki/Tutorial:-Mocking-hardware-with-GMock)
