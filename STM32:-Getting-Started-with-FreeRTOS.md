@@ -1,15 +1,3 @@
-- [Overview: Why an OS?](#overview--why-an-os-)
-- [FreeRTOS Configuration (Cube)](#freertos-configuration--cube-)
-- [Which Files Do I Write My Code in Now?](#which-files-do-i-write-my-code-in-now-)
-- [Quick Note on APIs](#quick-note-on-apis)
-- [PC Communication](#pc-communication)
-  * [Tx](#tx)
-  * [Rx](#rx)
-- [Sharing Data Between Threads](#sharing-data-between-threads)
-- [Concluding Remarks](#concluding-remarks)
-
-<small><i><a href='http://ecotrust-canada.github.io/markdown-toc/'>Table of contents generated with markdown-toc</a></i></small>
-
 This page builds on top of the [previous tutorial](https://github.com/utra-robosoccer/soccer-embedded/wiki/STM32:-Communication-Between-MCU-and-PC) by extending the program to run on top of FreeRTOS (free real-time operating system).
 
 # Overview: Why an OS?
