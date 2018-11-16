@@ -23,7 +23,7 @@ Upon opening this window we are greeted with the main configuration parameters f
 
 The next tab, Include parameters, allows us to enable/disable certain FreeRTOS functions (another compile-time thing). One that has good utility is `vTaskDelayUntil`. **Let us enable it**.
 
-![vTaskDelayUntil](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/wiki/stm32/Getting-Started-with-FreeRTOS/3-FreeRTOS-includes.jpg)
+![vTaskDelayUntil](https://raw.githubusercontent.com/utra-robosoccer/soccer-embedded/master/Diagrams/wiki/stm32/Getting-Started-with-FreeRTOS/3-FreeRTOS-includes1.jpg)
 
 Heading over to the Tasks and Queues tab, we can see that we're able to create new tasks to run on the RTOS directly through Cube. This can also be done in code, but for now we'll stick with Cube. Some main task parameters are:
 - Task Name: the identifier for the task. Useful when referring to tasks in design documents
