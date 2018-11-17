@@ -1,4 +1,5 @@
 # Template classes for gmock
+**Note**: We have gone the route of using abstract classes to define interfaces which are then (1) mocked and (2) implemented. Driver code contains base pointers to the implementation.
 
 ## Goal
 
