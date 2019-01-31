@@ -16,3 +16,4 @@
   * [Getting Started With FreeRTOS](https://github.com/utra-robosoccer/soccer-embedded/wiki/STM32:-Getting-Started-with-FreeRTOS)
 * Other
   * [How To: Submodules](https://github.com/utra-robosoccer/soccer-embedded/wiki/Submodules)
+  * [How To: Rename Eclipse Projects](https://github.com/utra-robosoccer/soccer-embedded/wiki/How-To:-Rename-Eclipse-Projects)
