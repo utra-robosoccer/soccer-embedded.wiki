@@ -17,6 +17,10 @@ To download System Workbench:
 2. Go to http://www.openstm32.org/Downloading%2Bthe%2BSystem%2BWorkbench%2Bfor%2BSTM32%2Binstaller
 3. Choose the appropriate installer for your system (note: the Windows version is compatible with Windows 10)
 
+## STLink USB Driver
+You will need this USB driver to program code into the microcontroller. To download it, follow the link below and click "Get Software" at the bottom.
+https://www.st.com/en/development-tools/stsw-link009.html
+
 # Creating Your First Project
 This tutorial will demonstrate how to use Cube and System Workbench to create a LED blinking program for a STM32L432KC microcontroller on a Nucleo-L432KC development board.
 
