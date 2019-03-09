@@ -1,5 +1,36 @@
 Runtime tests involve programming code into the microcontroller and comparing the results of certain actions against known references. Before pulling a working branch into master, we perform runtime tests to check whether the functional correctness of the program has been compromised by a change. This testing is generally not exhaustive, and until we improve our runtime testing infrastructure, we will settle for testing the most important cases. To wrap up this thought, as Djikstra said, "testing shows the presence of bugs not their absence".
 
+# Runtime tests using the embedded PC
+We have a basement in the UTRA lab with a Nucleo-F446RE connected to it. You can remotely access this PC using Teamviewer (ask someone on the team for the login info). This PC has the System Workbench installed to allow you to do development in Eclipse, and it has the ST-Link and OpenOCD utilities installed to interface with the microcontroller.
+
+## Getting the code
+```Bash
+cd /home/soccer/workspace/soccer-embedded
+git fetch --all # Get latest version of all branches
+```
+
+## Compiling the code
+For now, this step and the next one have to be done from the System Workbench IDE (shortcut on desktop). After you have opened the System Workbench IDE, the Robot project should be visible in the Project Explorer. Open up "SystemConf.h" and uncomment the line that comments out the "USE_DEBUG_UART" macro for the F4 configuration (line 66 as of this writing). We want this macro to be defined, because this will cause the PC communication to go through the programmer (which has USB to serial capabilities built into it) instead of UART5—we use UART5 for PC communication on the actual robot.
+
+Next, click the hammer button at the top and select the "F4" build configuration. Compilation should take less than 30 seconds and you should see a message like "Build Finished (took 8s.536ms)" if it succeeds.
+
+## Programming the microcontroller
+Beside the play button in the System Workbench IDE, click the downward-facing arrow to open the drop-down menu, and choose the Run Configurations menu item. Under Ac6 STM32 Debugging in the left panel, choose Robot_F4. Next, in the right panel, open the Debugger tab. Change the OpenOCD command to **"/usr/bin/openocd"** (_with_ quotes!), then click Run. Now anytime you want to program the robot, just click the green play button at the top.
+
+## Running the soccer_hardware script
+```Bash
+cd ~/sr_ws/src/soccer_ws/soccerbot/soccer_hardware/
+python soccer_hardware --ros=False
+```
+The first time this runs, it may error out due to a connection issue. In this case, it will list available ports. Choose the one corresponding to the microcontroller (you may have to do trial and error) and use this as the `--port` argument. For example:
+
+```Bash
+python soccer_hardware --ros=False --port=/dev/ttyACM0
+```
+
+If all goes well, you should see a table of values (probably all nan or 0 if no peripherals are connected!) and an increasing transmission and reception count!
+ 
+# Legacy wiki content -- Runtime Tests on the Robot
 Our main test case at the moment consists of sending a 0 vector of size 18 to the robot (or perhaps some static trajectory). At the time of this writing, the zero vector sent to the MCU is in the coordinate system used by the high-level control systems, so all 0 actually corresponds to angles of 150 degrees in the coordinate system of the motors. This transformation between coordinate systems is presently handled on the microcontroller, although it would be more flexible for it to be computed on the PC in the future. The expected result is that the robot will reply with the IMU data (x-, y-, z-acceleration and angular velocity) and the current position for motors 1 through 12 (the legs). We do this in a loop and after about 30 seconds of successful communication, with reasonable values for the sensor data (< 10 deg/s for the gyros, total acceleration approximately 9.81, current positions around 150 degrees), we conclude success.
 
 # Overview
