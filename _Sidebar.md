@@ -17,3 +17,4 @@
 * Other
   * [How To: Submodules](https://github.com/utra-robosoccer/soccer-embedded/wiki/Submodules)
   * [How To: Rename Eclipse Projects](https://github.com/utra-robosoccer/soccer-embedded/wiki/How-To:-Rename-Eclipse-Projects)
+  * [How To: Set up Raspberry Pi to connect through SSH](https://github.com/utra-robosoccer/soccer-embedded/wiki/Set-up-Raspberry-Pi-to-connect-through-SSH)
