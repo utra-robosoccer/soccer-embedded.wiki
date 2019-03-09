@@ -19,13 +19,13 @@ Beside the play button in the System Workbench IDE, click the downward-facing ar
 
 ## Running the soccer_hardware script
 ```Bash
-cd ~/sr_ws/src/soccer_ws/soccerbot/soccer_hardware/
-python soccer_hardware --ros=False
+cd ~/sr_ws/src/soccer_ws/soccerbot/soccer_hardware/src/soccer_communication
+python soccer_hardware.py --ros=False
 ```
 The first time this runs, it may error out due to a connection issue. In this case, it will list available ports. Choose the one corresponding to the microcontroller (you may have to do trial and error) and use this as the `--port` argument. For example:
 
 ```Bash
-python soccer_hardware --ros=False --port=/dev/ttyACM0
+python soccer_hardware.py --ros=False --port=/dev/ttyACM0
 ```
 
 If all goes well, you should see a table of values (probably all nan or 0 if no peripherals are connected!) and an increasing transmission and reception count!
